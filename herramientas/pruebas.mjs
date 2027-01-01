@@ -67,3 +67,13 @@ test('un archivo que no es un archivo, o que tiene otra cosa adentro, no entra',
   assert.match(r.stdout,/3 para corregir/);
   assert(readdirSync(join(RAIZ,'edificios')).every(f=>f.endsWith('.json')));
 });
+
+test('Claude Code y Codex leen las mismas skills',()=>{
+  const de=carpeta=>Object.fromEntries(readdirSync(join(RAIZ,carpeta)).map(n=>[n,readFileSync(join(RAIZ,carpeta,n,'SKILL.md'),'utf8')]));
+  assert.deepEqual(de('.agents/skills'),de('.claude/skills'),'copiá la que cambiaste: cp -R .claude/skills/. .agents/skills/');
+});
+
+test('un edificio no puede usar el nombre de un lugar que ya está en el código',()=>{
+  const nombres=leer('formato/nombres.json');
+  assert(nombres.includes('bricks')&&!readdirSync(join(RAIZ,'edificios')).some(f=>nombres.includes(f.slice(0,-5))));
+});

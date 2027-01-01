@@ -8,7 +8,10 @@ Este repo junta **edificios y personajes de Neuquén** para el juego Open City. 
 |---|---|
 | Un edificio, una casa, un negocio, "tengo fotos" | Skill `edificio` |
 | Un vecino, alguien que hable | Skill `personaje` |
+| Una plaza, un monumento, una calle, árboles | El formato todavía es solo para edificios. Ofrecé redactar un issue |
 | Cambiar el juego, las misiones, los autos | No está en este repo. Ofrecé redactar un issue |
+
+Las skills están en `.claude/skills/` (Claude Code) y en `.agents/skills/` (Codex), y dicen lo mismo. Si cambiás una, copiala a la otra.
 
 ## Reglas
 

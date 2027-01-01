@@ -19,6 +19,7 @@ import {edificiosCerca,paredes} from './juego.mjs';
 const AQUI=fileURLToPath(new URL('..',import.meta.url)),PESO=60_000;
 const TIPOS={edificios:cleanPlace,personajes:cleanCharacter};
 const ocupados=JSON.parse(readFileSync(join(AQUI,'formato/ocupados.json')));
+const nombres=JSON.parse(readFileSync(join(AQUI,'formato/nombres.json')));
 const mal=texto=>{throw Error(texto);};
 const igual=([x,z],[u,v])=>Math.hypot(x-u,z-v)<.2;
 
@@ -50,6 +51,7 @@ export function revisarDibujo(lugar,edificio){
 }
 
 async function revisarLugar(lugar,otros){
+  if(nombres.includes(lugar.id))mal(`el juego ya tiene un lugar que se llama "${lugar.id}": elegí otro "id"`);
   const puntas=Object.values(lugar.ends),[a,b]=puntas[0];
   const cerca=await edificiosCerca([(a[0]+b[0])/2,(a[1]+b[1])/2],120);
   const suyos=cerca.filter(e=>puntas.flat().every(p=>e.anillo.some(q=>igual(p,q))));
