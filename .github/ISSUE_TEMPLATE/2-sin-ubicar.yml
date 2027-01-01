@@ -1,0 +1,22 @@
+name: Edificio sin ubicar
+description: Tenés fotos de un edificio y no sabés dónde queda. Quizás un vecino lo reconoce.
+title: "Sin ubicar: "
+labels: [sin ubicar]
+body:
+  - type: markdown
+    attributes:
+      value: Solo para negocios, torres y lugares públicos. **No uses este formulario para una casa particular.**
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Cómo es y qué tiene cerca
+      description: Zona, color, pisos, carteles, qué hay enfrente.
+    validations:
+      required: true
+  - type: checkboxes
+    id: publico
+    attributes:
+      label: Confirmá
+      options:
+        - label: No es una casa particular, y si adjunto una foto es mía y no se ven personas ni patentes.
+          required: true

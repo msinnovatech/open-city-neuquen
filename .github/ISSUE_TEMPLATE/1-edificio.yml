@@ -1,0 +1,33 @@
+name: Quiero sumar un edificio
+description: Pedí las paredes del mapa para hacerlo con Claude en la web, o avisá que lo estás haciendo.
+title: "Edificio: "
+labels: [edificio]
+body:
+  - type: markdown
+    attributes:
+      value: Este issue es público. Si es una casa particular, poné solo la esquina más cercana.
+  - type: input
+    id: lugar
+    attributes:
+      label: Dónde queda
+      placeholder: Alberdi y Santa Fe, vereda norte, el segundo desde la esquina
+    validations:
+      required: true
+  - type: input
+    id: que
+    attributes:
+      label: Qué es
+      placeholder: Un banco de dos pisos
+    validations:
+      required: true
+  - type: dropdown
+    id: como
+    attributes:
+      label: Qué necesitás
+      options:
+        - Las paredes del mapa, para hacerlo con Claude en la web
+        - Nada, lo estoy haciendo con Claude Code
+        - Que lo haga otra persona
+        - Mejorar uno que ya está hecho
+    validations:
+      required: true

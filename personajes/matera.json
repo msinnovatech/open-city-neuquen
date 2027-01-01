@@ -1,0 +1,36 @@
+{
+  "id": "matera",
+  "name": "Marta",
+  "what": "vecina de la costa",
+  "look": {
+    "type": "woman", "height": 0.92, "skin": "#e3b48c", "hair": "#6d2f1c", "top": "#c98a9b", "sleeves": "short",
+    "bottom": "#35496b", "shoes": "#e8e6e0", "extra": "#7a3f35"
+  },
+  "places": {
+    "orilla": [345, 3090],
+    "rio": [325, 3088],
+    "sendero": [350.5, 3084],
+    "casa": [354, 3066]
+  },
+  "routine": [
+    {"from": "08:00", "at": "orilla", "by": ["sendero"], "look": "rio", "pose": "Mate"},
+    {"from": "12:30", "at": "sendero", "look": "rio"},
+    {"from": "13:30", "at": "orilla", "look": "rio", "pose": "Sit"},
+    {"from": "16:00", "at": "orilla", "look": "rio", "pose": "Mate"},
+    {"from": "21:30", "at": "casa", "by": ["sendero"], "away": true}
+  ],
+  "talk": {
+    "start": {
+      "do": [{"do": "say", "text": "Hola, corazón. ¿Un mate? Está recién cambiado."}],
+      "answers": [{"text": "Dale, gracias", "go": "mate"}, {"text": "¿Qué hay para hacer acá?", "go": "bici"}, {"text": "Sigo camino, gracias"}]
+    },
+    "mate": {
+      "do": [{"do": "say", "text": "Amargo, eh. Sentate un rato y mirá el río: a esta hora baja tranquilo."}, {"do": "look", "at": "rio"}],
+      "answers": [{"text": "¿Qué hay para hacer acá?", "go": "bici"}, {"text": "Muy rico. ¡Chau, Marta!"}]
+    },
+    "bici": {
+      "do": [{"do": "say", "text": "Los chicos corren en bici por la costa, contra reloj. La largada está acá nomás, donde empieza el sendero."}, {"do": "mission", "id": "costa-bici"}],
+      "answers": [{"text": "Primero el mate", "go": "mate"}, {"text": "Hoy no me dan las piernas"}]
+    }
+  }
+}

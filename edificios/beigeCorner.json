@@ -1,0 +1,16 @@
+{
+  "id": "beigeCorner",
+  "name": "Casa beige en esquina",
+  "walls": {
+    "north": [[1598.4, -67.5], [1588.8, -68]],
+    "west": [[1588.8, -68], [1588.3, -60.4]]
+  },
+  "colours": {"wall": "#cbb393", "trim": "#b39b7d", "shutter": "#7c3f2c"},
+  "parts": [
+    {"part": "paint", "colour": "wall", "coping": "trim"},
+    {"part": "box", "wall": "north", "x": 1.6, "y": 1.2, "out": 0.12, "size": [1.2, 2.4, 0.06], "colour": "#b9a58a"},
+    {"part": "box", "wall": "north", "x": 1.6, "y": 2.8, "out": 0.7, "size": [2.6, 0.16, 1.2], "colour": "trim"},
+    {"part": "box", "wall": ["north", "west"], "x": ["-0.3w", "0.32w"], "y": 1.7, "out": 0.12, "size": [1.1, 1.2, 0.05], "colour": "glass"},
+    {"part": "box", "wall": ["north", "west"], "x": ["-0.3w-0.85", "-0.3w+0.85", "0.32w-0.85", "0.32w+0.85"], "y": 1.7, "out": 0.14, "size": [0.55, 1.25, 0.05], "colour": "shutter"}
+  ]
+}

@@ -1,0 +1,15 @@
+name: Algo está mal, o quiero que se saque
+description: Un error, un edificio que no corresponde, o tu casa que preferís que no salga.
+title: "Problema: "
+labels: [problema]
+body:
+  - type: markdown
+    attributes:
+      value: Para que se saque tu casa no tenés que dar tu nombre ni explicar por qué. Si es algo delicado, avisalo en privado desde la pestaña Security.
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasa
+      description: El nombre del archivo, o dónde se ve en el juego.
+    validations:
+      required: true

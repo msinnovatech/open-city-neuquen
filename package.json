@@ -1,0 +1,14 @@
+{
+  "name": "open-city-neuquen",
+  "private": true,
+  "type": "module",
+  "description": "Edificios y personajes de Neuquén para el juego Open City",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "engines": {"node": ">=22.15"},
+  "scripts": {
+    "ubicar": "node herramientas/ubicar.mjs",
+    "validar": "node herramientas/validar.mjs",
+    "probar": "node herramientas/probar.mjs",
+    "test": "node --test herramientas/pruebas.mjs"
+  }
+}

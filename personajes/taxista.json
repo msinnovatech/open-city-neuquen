@@ -1,0 +1,41 @@
+{
+  "id": "taxista",
+  "name": "Quique",
+  "what": "taxista de la parada",
+  "look": {
+    "type": "man", "height": 1.03, "skin": "#b98660", "hair": "#2b1d14", "top": "#2f4d7a", "sleeves": "short",
+    "bottom": "#1f2125", "shoes": "#1b1b1d", "extra": "#2b2f36"
+  },
+  "places": {
+    "parada": [-46.4, 80.2],
+    "auto": [-48.1, 77.6],
+    "sombra": [-51.6, 85.4],
+    "diagonal": [-55, 74]
+  },
+  "routine": [
+    {"from": "05:00", "at": "parada", "look": "auto"},
+    {"from": "10:00", "at": "sombra", "look": "diagonal", "pose": "Phone"},
+    {"from": "12:00", "at": "parada", "look": "diagonal"},
+    {"from": "14:30", "at": "sombra", "look": "diagonal"},
+    {"from": "17:00", "at": "parada", "look": "auto", "pose": "Phone"},
+    {"from": "20:00", "at": "parada", "look": "diagonal"}
+  ],
+  "talk": {
+    "start": {
+      "do": [{"do": "look", "at": "player"}, {"do": "say", "text": "¿Taxi? El mío es el primero de la fila. Aunque hoy preferiría que maneje otro."}],
+      "answers": [{"text": "Yo te hago un viaje", "go": "viaje"}, {"text": "¿Cuál es el tuyo?", "go": "auto"}, {"text": "¿Hace mucho que manejás?", "go": "anos"}, {"text": "No, gracias"}]
+    },
+    "viaje": {
+      "do": [{"do": "say", "text": "¡Eso! Hay que levantar a alguien en Alto Comahue y llevarlo hasta el Limay. Frená bien en cada parada."}, {"do": "mission", "id": "taxi"}],
+      "answers": [{"text": "Mejor otro día"}]
+    },
+    "auto": {
+      "do": [{"do": "say", "text": "Vení que te muestro. Este amarillo de acá. Si lo sacás a pasear, tratámelo bien."}, {"do": "look", "at": "auto"}, {"do": "wait", "seconds": 12}],
+      "answers": [{"text": "¿Y si te hago un viaje?", "go": "viaje"}, {"text": "Lo cuido, tranquilo"}]
+    },
+    "anos": {
+      "do": [{"do": "say", "text": "Veintidós años. Conocí la ciudad cuando el oeste era todo chacra y tierra. Ahora hasta me pierdo."}, {"do": "look", "at": "diagonal"}],
+      "answers": [{"text": "Yo te hago un viaje", "go": "viaje"}, {"text": "¡Buena jornada!"}]
+    }
+  }
+}

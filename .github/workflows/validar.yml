@@ -1,0 +1,50 @@
+# Revisa cada aporte. Lo que llega en un PR de otra persona se lee como datos:
+# las herramientas que corren son las de la rama principal, no las del PR.
+name: Validar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Una rama de este repo la hizo alguien con permiso de escritura: puede tocar las herramientas.
+      PROPIO: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - name: Las herramientas de la rama principal
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: base
+          persist-credentials: false
+      - name: El aporte
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: aporte
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Revisar el aporte
+        if: env.PROPIO != 'true'
+        run: |
+          git -C aporte diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/cambios"
+          node base/herramientas/validar.mjs --raiz aporte --cambios "$RUNNER_TEMP/cambios"
+      - name: Revisar todo
+        if: env.PROPIO == 'true'
+        run: |
+          node --test aporte/herramientas/pruebas.mjs
+          node aporte/herramientas/validar.mjs

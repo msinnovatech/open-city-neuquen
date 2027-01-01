@@ -1,0 +1,56 @@
+{
+  "id": "kiosquero",
+  "name": "Beto",
+  "what": "el kiosquero",
+  "look": {
+    "type": "old", "height": 0.95, "skin": "#d2a07a", "hair": "#c9c7c2", "top": "#5a735a", "sleeves": "short",
+    "bottom": "#3f3a35", "shoes": "#4a3324", "extra": "#5b4030"
+  },
+  "places": {
+    "adentro": [-52.4, 67.2],
+    "mostrador": [-49.2, 63.2],
+    "calle": [-41, 55],
+    "esquina": [-46.6, 66.6],
+    "sol": [-50.6, 71.2],
+    "taxis": [-46, 79]
+  },
+  "routine": [
+    {"from": "06:30", "at": "mostrador", "look": "calle"},
+    {"from": "11:00", "at": "sol", "by": ["esquina"], "look": "taxis"},
+    {"from": "11:30", "at": "mostrador", "by": ["esquina"], "look": "calle", "pose": "Phone"},
+    {"from": "14:00", "at": "mostrador", "look": "calle"},
+    {"from": "17:30", "at": "sol", "by": ["esquina"], "look": "taxis"},
+    {"from": "18:00", "at": "mostrador", "by": ["esquina"], "look": "calle"},
+    {"from": "22:30", "at": "adentro", "away": true}
+  ],
+  "talk": {
+    "start": {
+      "do": [{"do": "look", "at": "player"}, {"do": "say", "text": "¡Buenas! ¿Qué andás buscando? Acá hay de todo, menos señal."}],
+      "answers": [{"text": "¿Tenés algún trabajo?", "go": "trabajo"}, {"text": "¿Te sobró algo de cambio?", "go": "cambio"}, {"text": "¿Cómo está la calle hoy?", "go": "calle"}, {"text": "Nada, gracias"}]
+    },
+    "trabajo": {
+      "do": [{"do": "say", "text": "Justo falta alguien para el reparto. Son tres pedidos y te quedás con la propina: cuanto más rápido, mejor."}, {"do": "mission", "id": "reparto"}],
+      "answers": [{"text": "Contame otra cosa", "go": "calle"}, {"text": "Hoy no, gracias"}]
+    },
+    "cambio": {
+      "do": [{"do": "say", "text": "Algo hay. Tomá, para un alfajor."}, {"do": "gift", "again": "Che, ya te di hoy. Volvé mañana."}],
+      "answers": [{"text": "¿Y algún trabajo?", "go": "trabajo"}, {"text": "¡Gracias, Beto!"}]
+    },
+    "calle": {
+      "do": [{"do": "look", "at": "calle"}, {"do": "say", "text": "Temprano esto es un mundo. Al mediodía afloja, y a la tardecita vuelven todos juntos. Ojo con el semáforo, que hay patrulleros."}],
+      "answers": [{"text": "¿Tenés algún trabajo?", "go": "trabajo"}, {"text": "Gracias por el dato"}]
+    }
+  },
+  "mind": {
+    "who": "Beto tiene unos 65 años y atiende el kiosco de la Diagonal Alvear desde hace décadas. Es charlatán, cálido y de humor seco. Le gusta contar cómo cambió la cuadra y se queja de todo sin enojarse con nadie. Es fanático de los alfajores y del café de termo. Trata de vos y habla cortito, entre cliente y cliente.",
+    "knows": [
+      "El kiosco abre a las seis y media y cierra a las diez y media de la noche.",
+      "Al lado hay una parada de taxis. El que más charla ahí es Quique, el taxista.",
+      "Temprano y a la tardecita la calle se llena; al mediodía afloja.",
+      "Hay patrulleros: el que cruza en rojo o va muy rápido se come una multa.",
+      "Siempre falta gente para el reparto de comida, que paga propina: cuanto más rápido, mejor.",
+      "En la ciudad hay regalos escondidos que cambian todos los días.",
+      "Junto al río, en la costa, está Marta con el mate."
+    ]
+  }
+}

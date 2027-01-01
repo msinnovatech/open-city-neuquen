@@ -1,0 +1,12 @@
+name: Idea para un personaje
+description: Un vecino inventado que charle con los jugadores.
+title: "Personaje: "
+labels: [personaje]
+body:
+  - type: textarea
+    id: quien
+    attributes:
+      label: Quién es, dónde está y qué cuenta
+      description: Tiene que ser inventado, no una persona real.
+    validations:
+      required: true

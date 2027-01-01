@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Mandar fotos desde el juego
+    url: https://opencity.msinnovatech.com.ar
+    about: Parate frente al lugar y tocá "Mejorar este lugar". No hace falta una cuenta de GitHub.
+  - name: Avisar algo en privado
+    url: https://github.com/msinnovatech/open-city-neuquen/security/advisories/new
+    about: Un dato personal publicado, un contenido grave o una falla de seguridad.
