@@ -13,7 +13,7 @@ Gracias por sumarte. Estas son las reglas, y valen para todos, también para qui
 
 - **Propias**, sacadas desde la vereda o con permiso de quien las sacó.
 - **No sirven Google Maps ni Street View:** sus condiciones no permiten copiar de ahí. Tampoco fotos de diarios, inmobiliarias o redes de otros.
-- **No se suben.** Quedan en tu computadora. Si usás Claude, las procesa Claude con las condiciones de tu cuenta.
+- **No se suben.** Quedan en tu computadora. La IA que uses las procesa con las condiciones de tu cuenta.
 
 ## Lo que no entra
 
@@ -50,6 +50,6 @@ Aportar no genera pago. Tu nombre, como lo pongas en `author`, queda en el archi
 2. Una persona mira la captura y los textos. Puede pedir cambios o no aceptarlo, y dice por qué.
 3. Lo aprobado entra al juego en el siguiente despliegue. No hay un plazo fijo: esto se hace en tiempo libre.
 
-## Si usás Claude u otra IA
+## Si usás una IA
 
 Usala con libertad: el repo está pensado para eso. **El responsable sos vos:** mirá el resultado antes de mandarlo. Los PR en masa, sin que nadie los haya mirado, se cierran.

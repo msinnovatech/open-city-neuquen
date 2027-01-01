@@ -19,6 +19,7 @@ import {edificiosCerca,paredes} from './juego.mjs';
 const AQUI=fileURLToPath(new URL('..',import.meta.url)),PESO=60_000;
 const TIPOS={edificios:cleanPlace,personajes:cleanCharacter};
 const ocupados=JSON.parse(readFileSync(join(AQUI,'formato/ocupados.json')));
+const nombres=JSON.parse(readFileSync(join(AQUI,'formato/nombres.json')));
 const mal=texto=>{throw Error(texto);};
 const igual=([x,z],[u,v])=>Math.hypot(x-u,z-v)<.2;
 
@@ -91,6 +92,7 @@ async function principal(){
       if(!Object.hasOwn(TIPOS,tipo))mal('tiene que estar en edificios/ o en personajes/');
       const crudo=leer(ruta),limpio=TIPOS[tipo](crudo);
       if(basename(ruta)!==limpio.id+'.json')mal(`el archivo se tiene que llamar ${limpio.id}.json, como su "id"`);
+      if(tipo==='edificios'&&nombres.includes(limpio.id))mal(`el juego ya tiene un lugar que se llama "${limpio.id}": elegí otro "id"`);
       revisarTexto(crudo);
       const cajas=tipo==='edificios'&&!v['sin-red']?await revisarLugar(limpio,otros):null;
       decir(`✓ ${tipo}/${limpio.id}.json${cajas?`, ${cajas} cajas`:''}`);

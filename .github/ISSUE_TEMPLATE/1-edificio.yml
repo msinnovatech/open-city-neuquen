@@ -1,5 +1,5 @@
 name: Quiero sumar un edificio
-description: Pedí las paredes del mapa para hacerlo con Claude en la web, o avisá que lo estás haciendo.
+description: Pedí las paredes del mapa para hacerlo con una IA en la web, o avisá que lo estás haciendo.
 title: "Edificio: "
 labels: [edificio]
 body:
@@ -25,8 +25,8 @@ body:
     attributes:
       label: Qué necesitás
       options:
-        - Las paredes del mapa, para hacerlo con Claude en la web
-        - Nada, lo estoy haciendo con Claude Code
+        - Las paredes del mapa, para hacerlo con una IA en la web
+        - Nada, lo estoy haciendo con Claude Code o Codex
         - Que lo haga otra persona
         - Mejorar uno que ya está hecho
     validations:

@@ -15,4 +15,4 @@ No lo cuentes en un issue: es público.
 - Un PR que toca algo fuera de `edificios/` o `personajes/` no pasa la revisión automática.
 - La vista previa corre solo en tu computadora y no manda nada al servidor del juego.
 
-Antes de abrir el fork de otra persona con Claude Code, mirá qué cambió en `.claude/`, `CLAUDE.md` y `herramientas/`: esos archivos dan instrucciones o se ejecutan en tu computadora.
+Antes de abrir el fork de otra persona con Claude Code o Codex, mirá qué cambió en `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md` y `herramientas/`: esos archivos dan instrucciones o se ejecutan en tu computadora.

@@ -3,7 +3,7 @@
 // one: docs/places.md. No page and no three.js here: the public repository of the contributors
 // (tools/contributions.mjs) keeps an exact copy of this file, to check with the same rules.
 import {cleanText} from '../../src/characters.js';
-import {DARK,GLASS,SILVER,WHITE,disc,rect,shape,skin,slats,tower,type} from './facade.js';
+import {DARK,GLASS,SILVER,WHITE,disc,rect,shape,skin,slats,tower,type,wall} from './facade.js';
 
 export const LIMITS={walls:8,parts:80,copies:60,boxes:900,text:24,metres:200,far:20000,drawings:4,shapes:60,canvas:1024};
 const NAMED={white:WHITE,glass:GLASS,dark:DARK,silver:SILVER};
@@ -162,7 +162,8 @@ export function cleanPlace(raw){
   if(!given.length||given.length>LIMITS.walls)wrong('walls');
   const ends=Object.fromEntries(given.map(([key,v])=>{
     if(!/^[a-z][a-zA-Z]{0,20}$/.test(key)||!Array.isArray(v)||v.length!==2)wrong('walls.'+key);
-    return [key,v.map(p=>point(p,'walls.'+key))];
+    const [a,d]=v.map(p=>point(p,'walls.'+key));
+    return Math.hypot(a[0]-d[0],a[1]-d[1])<.5?wrong(`walls.${key}: its two ends are the same`):[key,[a,d]];
   }));
   if(![true,false,undefined].includes(raw.keepShops))wrong('keepShops');
   const hex=(v,at)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?parseInt(v.slice(1),16):wrong(at);
@@ -185,12 +186,24 @@ export function cleanPlace(raw){
       number:(key,least,most,usual)=>within(p[key]??usual,least,most,`${at}.${key}`),
       measure:(key,usual)=>measure(p[key]??usual,`${at}.${key}`),
       places:(key,usual)=>places(p[key]??usual,`${at}.${key}`),
-      walls:key=>{const list=[p[key]].flat();return list.length&&list.every(n=>Object.hasOwn(ends,n))?list:wrong(`${at}.${key}`);}
+      walls:key=>{const list=[p[key]].flat();return list.length&&list.length<=LIMITS.walls&&list.every(n=>Object.hasOwn(ends,n))?list:wrong(`${at}.${key}`);}
     });
   });
-  return {id,name,author,ends,pictures,keepShops:raw.keepShops===true,
-    draw(faces,b,frame){
-      const on=Object.fromEntries(Object.keys(ends).map((key,i)=>[key,faces[i]]));
-      for(const one of draws)one({faces:on,b,frame,h:b.height});
+  const draw=(faces,b,frame)=>{
+    const on=Object.fromEntries(Object.keys(ends).map((key,i)=>[key,faces[i]]));
+    for(const one of draws)one({faces:on,b,frame,h:b.height});
+  };
+  return {id,name,author,ends,pictures,keepShops:raw.keepShops===true,draw,
+    /** How many boxes it takes on this building, or a BadPlace. Nothing is drawn, and it stops at the
+     * first one too many: the parts multiply, so a short file can ask for hundreds of thousands. A size
+     * can come out as nothing or less only here, where the wall and the height are known. */
+    measure(b){
+      let boxes=0;
+      const sized=(...sizes)=>{if(!sizes.every(v=>v>0&&v<Infinity))wrong('a part with no size');};
+      const take=(x,y,z,w,h,t)=>{if(++boxes>LIMITS.boxes)wrong(`more than ${LIMITS.boxes} boxes`);sized(w,h,t);};
+      const flat={push:one=>sized(one.w,one.h)};
+      const frame=ends=>wall(ends,0,{put:take,signs:flat,pictures:flat,lamps:{push:one=>take(...one)}});
+      draw(Object.values(ends).map(frame),b,frame);
+      return boxes;
     }};
 }

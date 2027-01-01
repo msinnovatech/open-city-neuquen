@@ -2,7 +2,7 @@
 
 **Sumá tu cuadra al juego.** Open City es un juego gratuito en 3D de la ciudad real de Neuquén. Se juega en el navegador: **[opencity.msinnovatech.com.ar](https://opencity.msinnovatech.com.ar)**.
 
-La ciudad tiene casi 195 mil edificios y la mayoría todavía es genérica. Con tus fotos y Claude podés hacer que se parezcan a los de verdad. **No hace falta saber programar.**
+La ciudad tiene casi 195 mil edificios y la mayoría todavía es genérica. Con tus fotos y una IA como Claude o Codex podés hacer que se parezcan a los de verdad. **No hace falta saber programar.**
 
 ![Una torre genérica se convierte en la real, pieza por pieza](docs/img/armado.gif)
 
@@ -16,37 +16,41 @@ Cada edificio es **un archivo de texto** que dice qué piezas tiene: paredes, ve
 
 | Si… | Hacé esto |
 |---|---|
-| Tenés **Claude Code** | Seguí los pasos de abajo |
-| Usás **Claude en la web o el celular** | [Guía sin Claude Code](docs/sin-claude-code.md) |
+| Tenés **Claude Code** o **Codex** | Seguí los pasos de abajo |
+| Usás **Claude o ChatGPT en la web o el celular** | [Guía sin instalar nada](docs/sin-instalar.md) |
 | Solo querés **mandar fotos** | Entrá al juego, parate frente al lugar y tocá **Mejorar este lugar** (tecla `I`) |
 | Encontraste un **error** | [Abrí un issue](../../issues/new/choose) |
 
-## Tu primer edificio, con Claude Code
+## Tu primer edificio
 
-Necesitás [Node 22.15 o más nuevo](https://nodejs.org), [Claude Code](https://code.claude.com/docs) y una cuenta de GitHub.
+Necesitás [Node 22.15 o más nuevo](https://nodejs.org), [Claude Code](https://code.claude.com/docs) o [Codex](https://developers.openai.com/codex), y una cuenta de GitHub.
 
 1. Hacé un **fork** de este repo (botón *Fork*, arriba a la derecha) y clonalo.
 2. Sacá 3 o 4 fotos desde la vereda: una de frente y una desde cada esquina. Ponelas en una carpeta `fotos/` dentro del repo. Git la ignora.
-3. Abrí Claude Code en la carpeta y escribí:
+3. Abrí tu asistente en la carpeta del repo y escribí:
 
-   ```
-   /edificio
-   ```
+   | Claude Code | Codex |
+   |---|---|
+   | `/edificio` | `$edificio` |
 
-4. Claude te pregunta **dónde queda**, mide sobre las fotos, escribe el archivo y te lo muestra en el juego.
+   Con Codex, leé antes [esta nota](docs/codex.md): hay que darle permiso para usar internet.
+
+4. Te pregunta **dónde queda**, mide sobre las fotos, escribe el archivo y te lo muestra en el juego.
 5. Cuando te guste, pedile que prepare el **pull request**.
 
-¿Preferís inventar un vecino que charle con los jugadores? Usá `/personaje`.
+¿Preferís inventar un vecino que charle con los jugadores? Usá `/personaje` (en Codex, `$personaje`).
 
 ### Si tus fotos no tienen ubicación
 
-Es lo normal. Claude te pide la dirección, la esquina o una referencia, y te muestra un plano numerado para que elijas.
+Es lo normal. El asistente te pide la dirección, la esquina o una referencia, y te muestra un plano numerado para que elijas.
 
 ![Plano con los edificios numerados](docs/img/plano.svg)
 
 ## Qué entra y qué no
 
 ![Lo que sí y lo que no](docs/img/reglas.svg)
+
+Por ahora se hacen **edificios y personajes**. Para una plaza, un monumento o una calle, [abrí un issue](../../issues/new/choose) o mandá fotos desde el juego.
 
 El detalle está en [CONTRIBUTING.md](CONTRIBUTING.md). Una persona mira cada aporte antes de que entre.
 
