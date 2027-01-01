@@ -195,11 +195,14 @@ export function cleanPlace(raw){
   };
   return {id,name,author,ends,pictures,keepShops:raw.keepShops===true,draw,
     /** How many boxes it takes on this building, or a BadPlace. Nothing is drawn, and it stops at the
-     * first one too many: the parts multiply, so a short file can ask for hundreds of thousands. */
+     * first one too many: the parts multiply, so a short file can ask for hundreds of thousands. A size
+     * can come out as nothing or less only here, where the wall and the height are known. */
     measure(b){
       let boxes=0;
-      const take=()=>{if(++boxes>LIMITS.boxes)wrong(`more than ${LIMITS.boxes} boxes`);};
-      const frame=ends=>wall(ends,0,{put:take,signs:[],pictures:[],lamps:{push:take}});
+      const sized=(...sizes)=>{if(!sizes.every(v=>v>0&&v<Infinity))wrong('a part with no size');};
+      const take=(x,y,z,w,h,t)=>{if(++boxes>LIMITS.boxes)wrong(`more than ${LIMITS.boxes} boxes`);sized(w,h,t);};
+      const flat={push:one=>sized(one.w,one.h)};
+      const frame=ends=>wall(ends,0,{put:take,signs:flat,pictures:flat,lamps:{push:one=>take(...one)}});
       draw(Object.values(ends).map(frame),b,frame);
       return boxes;
     }};

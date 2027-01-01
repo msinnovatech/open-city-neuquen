@@ -51,7 +51,6 @@ export function revisarDibujo(lugar,edificio){
 }
 
 async function revisarLugar(lugar,otros){
-  if(nombres.includes(lugar.id))mal(`el juego ya tiene un lugar que se llama "${lugar.id}": elegí otro "id"`);
   const puntas=Object.values(lugar.ends),[a,b]=puntas[0];
   const cerca=await edificiosCerca([(a[0]+b[0])/2,(a[1]+b[1])/2],120);
   const suyos=cerca.filter(e=>puntas.flat().every(p=>e.anillo.some(q=>igual(p,q))));
@@ -93,6 +92,7 @@ async function principal(){
       if(!Object.hasOwn(TIPOS,tipo))mal('tiene que estar en edificios/ o en personajes/');
       const crudo=leer(ruta),limpio=TIPOS[tipo](crudo);
       if(basename(ruta)!==limpio.id+'.json')mal(`el archivo se tiene que llamar ${limpio.id}.json, como su "id"`);
+      if(tipo==='edificios'&&nombres.includes(limpio.id))mal(`el juego ya tiene un lugar que se llama "${limpio.id}": elegí otro "id"`);
       revisarTexto(crudo);
       const cajas=tipo==='edificios'&&!v['sin-red']?await revisarLugar(limpio,otros):null;
       decir(`✓ ${tipo}/${limpio.id}.json${cajas?`, ${cajas} cajas`:''}`);

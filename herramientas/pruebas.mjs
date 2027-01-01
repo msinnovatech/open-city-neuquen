@@ -76,4 +76,8 @@ test('Claude Code y Codex leen las mismas skills',()=>{
 test('un edificio no puede usar el nombre de un lugar que ya está en el código',()=>{
   const nombres=leer('formato/nombres.json');
   assert(nombres.includes('bricks')&&!readdirSync(join(RAIZ,'edificios')).some(f=>nombres.includes(f.slice(0,-5))));
+  const d=copia(),otro={...leer('edificios/columbia.json'),id:'bricks'};
+  writeFileSync(join(d,'edificios/bricks.json'),JSON.stringify(otro));
+  const r=correr(d,'edificios/bricks.json');// sin red
+  assert.equal(r.status,1);assert.match(r.stdout,/ya tiene un lugar que se llama "bricks"/);
 });
