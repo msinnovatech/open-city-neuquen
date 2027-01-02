@@ -1,0 +1,15 @@
+name: Idea para una misión o una historia
+description: Algo para hacer en la ciudad que solo se le ocurre a quien la conoce.
+title: "Idea: "
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué se hace, dónde y por qué está bueno
+      description: Por ejemplo, un recorrido, una carrera o un encargo. Sin nombres ni datos de personas reales.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Las misiones las arma el responsable del juego. Toda idea se lee, sin promesa de hacerla.
