@@ -1,6 +1,7 @@
 // El juego publicado, con tus archivos puestos encima. Nada de lo tuyo sale de esta computadora.
 //
 //   node herramientas/probar.mjs miEdificio           lo abre parado frente al edificio
+//   node herramientas/probar.mjs miEdificio --sacar     saca las capturas solo, sin abrir nada, y termina
 //   node herramientas/probar.mjs miEdificio --puerto 8160
 //   node herramientas/probar.mjs miPlaza --desde "-8,-17,148" --desde "26,-10,246"
 //
@@ -9,8 +10,11 @@
 //
 // Saca solo las capturas (de un edificio: de frente, desde la izquierda y desde la derecha) y las deja en
 // salida/, para compararlas con las fotos. Ctrl+C para terminar.
+import {spawn,spawnSync} from 'node:child_process';
 import {createServer} from 'node:http';
-import {existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {cleanPlace} from '../formato/cities/neuquen/place-format.js';
 import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
@@ -21,7 +25,7 @@ const RAIZ=new URL('../',import.meta.url),fin=t=>{console.log(t);process.exit(1)
 // Un --desde puede empezar con "-": se une a su opción para que no parezca otra.
 const args=process.argv.slice(2);
 for(let i=0;i<args.length-1;i++)if(args[i]==='--desde')args.splice(i,2,`--desde=${args[i+1]}`);
-const {values:v,positionals:[id]}=parseArgs({args,allowPositionals:true,options:{puerto:{type:'string',default:'8150'},desde:{type:'string',multiple:true}}});
+const {values:v,positionals:[id]}=parseArgs({args,allowPositionals:true,options:{puerto:{type:'string',default:'8150'},desde:{type:'string',multiple:true},sacar:{type:'boolean'}}});
 const ids=carpeta=>!existsSync(new URL(carpeta+'/',RAIZ))?[]:readdirSync(new URL(carpeta+'/',RAIZ)).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5));
 const edificios=ids('edificios'),personajes=ids('personajes'),espacios=ids('espacios'),puerto=Number(v.puerto);
 const todos=[...edificios,...espacios,...personajes];
@@ -80,6 +84,9 @@ for(const {nombre,vista} of [...miradas.slice(1),miradas[0]]){
 }
 </script>`;
 
+const faltan=new Set(miradas().map(m=>m.nombre));
+let alTerminar=()=>{};
+
 const TIPO={'.json':'application/json; charset=utf-8'};
 const propio=new Map([...edificios.map(e=>[`/${CIUDAD}places/${e}.json`,`edificios/${e}.json`]),...espacios.map(e=>[`/${CIUDAD}spaces/${e}.json`,`espacios/${e}.json`]),...personajes.map(p=>[`/${CIUDAD}characters/${p}.json`,`personajes/${p}.json`])]);
 const servidor=createServer(async(req,res)=>{
@@ -95,7 +102,10 @@ const servidor=createServer(async(req,res)=>{
       mkdirSync(new URL('salida/',RAIZ),{recursive:true});
       writeFileSync(new URL('salida/'+nombre,RAIZ),Buffer.concat(partes));
       console.log(`  captura: salida/${nombre}`);
-      return responder(200,TIPO['.json'],'{}');
+      responder(200,TIPO['.json'],'{}');
+      faltan.delete(ruta.split('/').at(-1));
+      if(!faltan.size)alTerminar();
+      return;
     }
     // Lo del servidor del juego (jugadores, tiempos, reportes) no se toca desde una prueba.
     if(!['GET','HEAD'].includes(req.method)||ruta.startsWith('/api/')||ruta.startsWith('/admin'))return responder(404,'text/plain','no');
@@ -112,4 +122,32 @@ const servidor=createServer(async(req,res)=>{
   }catch(e){if(!res.headersSent)responder(502,'text/plain',String(e.message));}
 });
 servidor.on('error',e=>fin(e.code==='EADDRINUSE'?`El puerto ${puerto} está ocupado: probá con --puerto ${puerto+1}`:e.message));
-servidor.listen(puerto,'127.0.0.1',()=>console.log(`Abrí  http://127.0.0.1:${puerto}/?menu=0&time=day\nLa primera vez tarda. Si cambiás el archivo, recargá la página.`));
+/** El Chrome, Chromium o Edge que ya está instalado. CHROME=<ruta> usa otro. */
+function navegador(){
+  const {CHROME,PROGRAMFILES='C:\\Program Files',LOCALAPPDATA=''}=process.env,x86=process.env['PROGRAMFILES(X86)']??'C:\\Program Files (x86)';
+  const rutas=[CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    ...[PROGRAMFILES,x86,LOCALAPPDATA].flatMap(d=>[join(d,'Google/Chrome/Application/chrome.exe'),join(d,'Microsoft/Edge/Application/msedge.exe')])].filter(r=>r&&existsSync(r));
+  return rutas[0]??['google-chrome','google-chrome-stable','chromium','chromium-browser','microsoft-edge'].find(n=>spawnSync(n,['--version']).status===0);
+}
+function sacar(direccion){
+  const chrome=navegador();
+  if(!chrome)fin(`No encontré Chrome ni Edge. Corré sin --sacar y abrí ${direccion} en tu navegador.`);
+  const perfil=mkdtempSync(join(tmpdir(),'probar-'));
+  const p=spawn(chrome,['--headless=new','--enable-unsafe-swiftshader','--mute-audio','--no-first-run',...process.env.CI?['--no-sandbox']:[],`--user-data-dir=${perfil}`,'--window-size=960,620',direccion],{stdio:'ignore'});
+  const cerrar=codigo=>{
+    p.off('exit',murio);
+    p.once('exit',()=>{try{rmSync(perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch{}process.exit(codigo);});
+    p.kill();
+  };
+  // Si el navegador se cierra solo, no hay nada que esperar.
+  const murio=()=>fin('El navegador se cerró antes de terminar. Corré sin --sacar y abrí la dirección en tu navegador.');
+  p.on('exit',murio);
+  p.on('error',e=>fin(`No pude abrir el navegador: ${e.message}`));
+  alTerminar=()=>cerrar(0);
+  setTimeout(()=>{console.log(`No llegaron todas las capturas en 15 minutos. Faltan: ${[...faltan].join(', ')}`);cerrar(1);},15*60_000).unref();
+}
+servidor.listen(puerto,'127.0.0.1',()=>{
+  const direccion=`http://127.0.0.1:${puerto}/?menu=0&time=day`;
+  if(v.sacar){console.log('Sacando las capturas. Puede tardar unos minutos.');sacar(direccion);}
+  else console.log(`Abrí  ${direccion}\nLa primera vez tarda. Si cambiás el archivo, recargá la página.`);
+});

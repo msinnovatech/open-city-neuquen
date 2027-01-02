@@ -1,0 +1,70 @@
+# Pone en cada PR las imágenes de cómo queda en el juego.
+#
+# Corre siempre con las herramientas de la rama principal. Del PR solo lee los .json de los aportes, por
+# la API, y los pasa por la misma revisión: nunca baja ni ejecuta su código. El trabajo que los lee no
+# puede escribir nada; el que escribe solo recibe imágenes.
+name: Vista previa
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths: ['edificios/*.json', 'espacios/*.json', 'personajes/*.json']
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número del pull request
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: previa-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+env:
+  PR: ${{ github.event.pull_request.number || inputs.pr }}
+
+jobs:
+  sacar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node herramientas/previa.mjs sacar "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas
+          path: salida/*.jpg
+          retention-days: 3
+
+  mostrar:
+    needs: sacar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: capturas
+          path: salida
+      - run: node herramientas/previa.mjs mostrar "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}

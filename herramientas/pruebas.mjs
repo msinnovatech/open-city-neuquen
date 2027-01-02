@@ -9,6 +9,7 @@ import test from 'node:test';
 import {cleanPlace} from '../formato/cities/neuquen/place-format.js';
 import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
 import {anchoDeCalle,distancia,paredes,simple} from './juego.mjs';
+import {APORTE,comentario} from './previa.mjs';
 import {revisarDibujo,revisarSolidos,revisarTexto,textos} from './validar.mjs';
 
 const RAIZ=fileURLToPath(new URL('..',import.meta.url)),leer=f=>JSON.parse(readFileSync(join(RAIZ,f)));
@@ -100,4 +101,12 @@ test('lo sólido de una plaza no va en la calle ni adentro de un edificio',()=>{
   assert.throws(()=>revisarSolidos(plaza(0,4),[{...calle,ancho:anchoDeCalle('primary',4)}],[]),/en medio de una calle/);
   assert.deepEqual([anchoDeCalle('footway',0),anchoDeCalle('residential',0),anchoDeCalle('primary',4)],[null,7,13.4]);
   assert.throws(()=>revisarSolidos(plaza(-10,-10),[],[casa]),/adentro de un edificio/);
+});
+
+test('la vista previa lee solo aportes y muestra solo capturas',()=>{
+  assert(APORTE.test('espacios/plazaDelPerro.json'));
+  for(const f of ['herramientas/x.json','espacios/../x.json','espacios/a/b.json','espacios/x.mjs','package.json'])assert(!APORTE.test(f),f);
+  const t=comentario(['plaza-sur.jpg','plaza-arriba.jpg','"><script>-sur.jpg','x.svg'],'https://x/y');
+  assert(t.indexOf('plaza-arriba.jpg')<t.indexOf('plaza-sur.jpg'));
+  assert(!t.includes('script')&&!t.includes('svg'));
 });

@@ -11,7 +11,7 @@
 // Dibuja el plano numerado en salida/ubicacion.svg: se abre con el navegador.
 import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
-import {bajar,caminosCerca,callesCerca,CIUDAD,desdeCoordenadas,direccion,edificiosCerca,espaciosCerca,paredes,pie} from './juego.mjs';
+import {bajar,caminosCerca,callesCerca,cruces,CIUDAD,desdeCoordenadas,direccion,edificiosCerca,espaciosCerca,paredes,pie} from './juego.mjs';
 
 const RAIZ=new URL('../',import.meta.url);
 const fin=(texto,codigo=1)=>{console.log(texto);process.exit(codigo);};
@@ -35,6 +35,8 @@ async function principal(){
   else if(v.coordenadas)punto=await desdeCoordenadas(...par(v.coordenadas,'--coordenadas'));
   else if(texto){
     const hallados=await direccion(texto);
+    const otras=hallados.length?[]:(await cruces(texto)).filter(([,c])=>c.length);
+    if(otras.length)fin(`En el mapa no hay una esquina "${texto}". Preguntá cuál de estas es:\n`+otras.map(([c,con])=>`  ${c} se cruza con ${con.slice(0,25).join(', ')}`).join('\n'));
     if(!hallados.length)fin(`No encontré "${texto}". Probá con otra altura, con una esquina ("Alberdi y Santa Fe") o con --coordenadas.`);
     if(hallados.length>1)fin(`Hay ${hallados.length} lugares posibles. Preguntá cuál es y seguí con --punto:\n`+hallados.map(h=>`  ${h.calle}  →  --punto ${h.punto.map(n1).join(',')}`).join('\n'),0);
     punto=hallados[0].punto;nombre=`${texto} (${hallados[0].calle})`;
