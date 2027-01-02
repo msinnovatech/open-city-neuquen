@@ -7,7 +7,7 @@ Gracias por sumarte. Estas son las reglas, y valen para todos, también para qui
 - **Un pull request, un edificio, un espacio o un personaje.** Así se revisa rápido. Una cuadra entera también vale, si son edificios de al lado.
 - **Solo archivos de `edificios/`, `espacios/` o `personajes/`.** Para cambiar guías o herramientas, abrí antes un issue.
 - **Tiene que pasar la revisión automática:** `node herramientas/validar.mjs`.
-- **Mostralo.** En el PR pegá una captura del juego con lo que hiciste. No pegues la foto original si se ve gente, una patente o el interior de una casa.
+- **Las imágenes salen solas.** GitHub saca las capturas del juego y las pone en el PR. No pegues las fotos originales.
 
 ## Las fotos
 

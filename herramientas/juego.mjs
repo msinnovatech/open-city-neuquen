@@ -86,6 +86,18 @@ function sobre(camino,t){
   return camino.at(-1);
 }
 
+/** Las calles que cruzan a las de una esquina que no existe, para ofrecerlas: [calle, con cuáles se cruza]. */
+export async function cruces(texto){
+  const filas=await bajar(CIUDAD+'world/georef.json');
+  return simple(texto).split(/ y | esquina /).slice(0,2).flatMap(q=>{
+    const suyas=filas.filter(([n])=>q&&` ${simple(n)} `.includes(` ${q} `));
+    return [...new Set(suyas.map(f=>f[0]))].slice(0,3).map(nombre=>{
+      const puntos=new Set(suyas.filter(f=>f[0]===nombre).flatMap(f=>f[5].map(p=>p.join())));
+      return [nombre,[...new Set(filas.filter(f=>f[0]!==nombre&&f[5].some(p=>puntos.has(p.join()))).map(f=>f[0]))]];
+    });
+  });
+}
+
 /** Calles con nombre a menos de `radio` metros: [nombre, desde, hasta]. */
 export async function callesCerca([x,z],radio=90){
   return (await bajar(CIUDAD+'world/georef.json')).flatMap(([nombre,,,,,camino])=>camino.slice(1).map((p,i)=>[nombre,camino[i],p]))

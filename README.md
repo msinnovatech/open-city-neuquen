@@ -12,39 +12,32 @@ La ciudad tiene casi 195 mil edificios y la mayoría todavía es genérica. Con 
 
 Cada edificio o plaza es **un archivo de texto** que dice qué piezas tiene: paredes, ventanas, carteles, toboganes, bancos. El juego lo lee y lo dibuja. Acá no hay código del juego ni fotos de nadie.
 
-## Elegí tu camino
+## Cómo sumar tu lugar
+
+Necesitás [Claude Code](https://code.claude.com/docs) o [Codex](docs/codex.md), y una cuenta gratis de GitHub.
+
+**1. Sacá fotos** desde la vereda: una de frente y dos de costado. De una plaza, entre 4 y 8.
+
+**2. Pegale esto a Claude, junto con tus fotos:**
+
+```text
+Quiero sumar este lugar al juego Open City Neuquén. Te paso mis fotos.
+Cloná https://github.com/msinnovatech/open-city-neuquen, seguí su AGENTS.md
+y encargate de todo lo técnico. Preguntame solo lo que necesites.
+```
+
+**3. Contestale** qué lugar es, mirá cómo quedó y decile qué cambiar o que lo mande.
+
+Eso es todo. Claude instala lo que falte, hace el archivo y lo manda. GitHub le agrega las imágenes, una persona lo mira y entra al juego.
+
+### Otras formas
 
 | Si… | Hacé esto |
 |---|---|
-| Tenés **Claude Code** o **Codex** | Seguí los pasos de abajo |
-| Usás **Claude o ChatGPT en la web o el celular** | [Guía sin instalar nada](docs/sin-instalar.md) |
 | Solo querés **mandar fotos** | Entrá al juego, parate frente al lugar y tocá **Mejorar este lugar** (tecla `I`) |
+| Usás **Claude o ChatGPT sin instalar nada** | [Esta guía](docs/sin-instalar.md) |
+| Querés inventar **un vecino** que charle | Lo mismo, pidiéndole un personaje |
 | Encontraste un **error** | [Abrí un issue](../../issues/new/choose) |
-
-## Tu primer aporte
-
-Necesitás [Node 22.15 o más nuevo](https://nodejs.org), [Claude Code](https://code.claude.com/docs) o [Codex](https://developers.openai.com/codex), y una cuenta de GitHub.
-
-1. Hacé un **fork** de este repo (botón *Fork*, arriba a la derecha) y clonalo.
-2. Sacá 3 o 4 fotos desde la vereda: una de frente y una desde cada esquina. Ponelas en una carpeta `fotos/` dentro del repo. Git la ignora.
-3. Abrí tu asistente en la carpeta del repo y escribí:
-
-   | Qué querés hacer | Claude Code | Codex |
-   |---|---|---|
-   | Un edificio, una casa o un negocio | `/edificio` | `$edificio` |
-   | Una plaza, unos juegos o un monumento | `/espacio` | `$espacio` |
-   | Un vecino inventado que charle con los jugadores | `/personaje` | `$personaje` |
-
-   Con Codex, leé antes [esta nota](docs/codex.md): hay que darle permiso para usar internet.
-
-4. Te pregunta **dónde queda**, mide sobre las fotos, escribe el archivo y te lo muestra en el juego.
-5. Cuando te guste, pedile que prepare el **pull request**.
-
-### Si tus fotos no tienen ubicación
-
-Es lo normal. El asistente te pide la dirección, la esquina o una referencia, y te muestra un plano numerado para que elijas.
-
-![Plano con los edificios numerados](docs/img/plano.svg)
 
 ## Qué entra y qué no
 

@@ -53,17 +53,22 @@ Si no se puede ubicar, no adivines. Ofrecé un issue "Edificio sin ubicar" con u
 
 ```bash
 node herramientas/validar.mjs edificios/<id>.json
-node herramientas/probar.mjs <id>
+node herramientas/probar.mjs <id> --sacar
 ```
 
-`probar` queda corriendo: lanzalo en segundo plano, pasale la dirección a la persona y esperá las tres capturas de `salida/`. **Abrilas y comparalas con las fotos**: proporciones, cantidad de ventanas, colores, carteles derechos. Corregí y repetí hasta tres veces. Después preguntale a la persona qué ve distinto.
+`--sacar` deja las tres capturas en `salida/` y termina. **Abrilas y comparalas con las fotos**: proporciones, cantidad de ventanas, colores, carteles derechos. Corregí y repetí hasta tres veces. Después mostráselas a la persona y preguntale qué ve distinto. Si quiere recorrerlo, corré `probar` sin `--sacar` y pasale la dirección.
 
 Si la vista previa no está disponible, decí que el edificio está validado pero **sin ver**.
 
 ## 6. Mandarlo
 
-Mostrá el archivo, los textos que se van a leer en el juego y el resumen del PR. Con el sí:
+La persona no toca GitHub: lo hacés vos. Mostrale las capturas, los textos que se van a leer en el juego y qué estimaste, y hacé **una sola pregunta**:
 
-1. Rama `edificio/<id>`.
-2. Commit de `edificios/<id>.json`, y de nada más.
-3. Push a **su fork** y PR con la plantilla. La declaración de derechos la marca la persona, no vos.
+> ¿Lo mando? Con tu sí confirmás que las fotos son tuyas o tenés permiso, y que aceptás la licencia: otros lo pueden usar sin venderlo, y Open City lo puede usar siempre.
+
+Con el sí:
+
+1. Si no tiene `gh` o no entró a su cuenta, ayudala con `gh auth login`. Si el clon no es de su fork: `gh repo fork --remote`.
+2. Rama `edificio/<id>`, commit de `edificios/<id>.json` y de nada más, push a **su fork**.
+3. `gh pr create` con la plantilla completa: qué es, qué estimaste, y la casilla marcada, porque ya te dijo que sí. Sin ese sí, no la marques.
+4. Pasale el enlace y contale qué sigue: en unos minutos GitHub agrega solo las imágenes, y una persona lo mira.

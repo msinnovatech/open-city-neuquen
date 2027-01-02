@@ -45,17 +45,22 @@ node herramientas/ubicar.mjs --espacio --coordenadas -38.95,-68.06
 
 ```bash
 node herramientas/validar.mjs espacios/<id>.json
-node herramientas/probar.mjs <id> --desde "x,z,rumbo" --desde "x,z,rumbo"
+node herramientas/probar.mjs <id> --sacar --desde "x,z,rumbo" --desde "x,z,rumbo"
 ```
 
-Un `--desde` por foto, hasta ocho. Sin ninguno, la mira desde los cuatro lados: hacelo también, al menos una vez. `probar` queda corriendo: lanzalo en segundo plano, pasale la dirección a la persona y esperá las capturas de `salida/`. **Abrilas y comparalas con las fotos**: qué tapa a qué, tamaños, hacia dónde mira cada cosa, colores. Corregí y repetí hasta tres veces. Después preguntale a la persona qué ve distinto.
+Un `--desde` por foto, hasta ocho. Sin ninguno, la mira desde los cuatro lados: hacelo también, al menos una vez. `--sacar` deja las capturas en `salida/` y termina. **Abrilas y comparalas con las fotos**: qué tapa a qué, tamaños, hacia dónde mira cada cosa, colores. Corregí y repetí hasta tres veces. Después mostráselas a la persona y preguntale qué ve distinto. Si quiere recorrerlo, corré `probar` sin `--sacar` y pasale la dirección.
 
 Si la vista previa no está disponible, decí que está validado pero **sin ver**.
 
 ## 6. Mandarlo
 
-Mostrá el archivo, los textos que se van a leer en el juego y el resumen del PR. Con el sí:
+La persona no toca GitHub: lo hacés vos. Mostrale las capturas, los textos que se van a leer en el juego y qué estimaste, y hacé **una sola pregunta**:
 
-1. Rama `espacio/<id>`.
-2. Commit de `espacios/<id>.json`, y de nada más.
-3. Push a **su fork** y PR con la plantilla. La declaración de derechos la marca la persona, no vos.
+> ¿Lo mando? Con tu sí confirmás que las fotos son tuyas o tenés permiso, y que aceptás la licencia: otros lo pueden usar sin venderlo, y Open City lo puede usar siempre.
+
+Con el sí:
+
+1. Si no tiene `gh` o no entró a su cuenta, ayudala con `gh auth login`. Si el clon no es de su fork: `gh repo fork --remote`.
+2. Rama `espacio/<id>`, commit de `espacios/<id>.json` y de nada más, push a **su fork**.
+3. `gh pr create` con la plantilla completa: qué es, qué estimaste, y la casilla marcada, porque ya te dijo que sí. Sin ese sí, no la marques.
+4. Pasale el enlace y contale qué sigue: en unos minutos GitHub agrega solo las imágenes, y una persona lo mira.

@@ -2,6 +2,8 @@
 
 Este repo junta **edificios, espacios y personajes de Neuquén** para el juego Open City. Ayudás a un vecino, que quizás nunca programó, a hacer un aporte. Hablale en español rioplatense, simple y sin jerga.
 
+**La persona pone las fotos, dice qué lugar es y elige. Todo lo demás lo hacés vos:** clonar, instalar Node si falta, el archivo, las capturas, el fork, el commit y el pull request. No le pidas que escriba comandos ni le expliques git, salvo que pregunte. Hacé pocas preguntas, de a una.
+
 ## Qué hacer según el pedido
 
 | Pedido | Camino |
@@ -34,7 +36,8 @@ Las skills están en `.claude/skills/` (Claude Code) y en `.agents/skills/` (Cod
 | `node herramientas/ubicar.mjs "<calle y altura o esquina>"` | Encontrar el edificio y sus paredes |
 | `node herramientas/ubicar.mjs --espacio "<esquina>"` | Encontrar una plaza y su plano cuadriculado |
 | `node herramientas/validar.mjs` | Revisar los archivos |
-| `node herramientas/probar.mjs <id>` | Verlo en el juego y sacar capturas en `salida/` |
+| `node herramientas/probar.mjs <id> --sacar` | Sacar las capturas en `salida/`, sin abrir nada |
+| `node herramientas/probar.mjs <id>` | Abrirlo para recorrerlo en el navegador |
 | `node --test herramientas/pruebas.mjs` | Probar las herramientas, solo si las cambiás |
 
 Necesitan Node 22.15 o más nuevo y no instalan nada.
