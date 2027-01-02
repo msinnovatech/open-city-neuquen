@@ -1,6 +1,6 @@
 # Open City · Neuquén, hecha entre todos
 
-**Sumá tu cuadra al juego.** Open City es un juego gratuito en 3D de la ciudad real de Neuquén. Se juega en el navegador: **[opencity.msinnovatech.com.ar](https://opencity.msinnovatech.com.ar)**.
+**¿Conocés Neuquén? Ayudanos a hacerla real.** Open City es un juego gratuito en 3D de la ciudad real de Neuquén. Se juega en el navegador: **[opencity.msinnovatech.com.ar](https://opencity.msinnovatech.com.ar)**.
 
 La ciudad tiene casi 195 mil edificios y la mayoría todavía es genérica. Con tus fotos y una IA como Claude o Codex podés hacer que se parezcan a los de verdad. **No hace falta saber programar.**
 
@@ -37,6 +37,7 @@ Eso es todo. Claude instala lo que falte, hace el archivo y lo manda. GitHub le 
 | Solo querés **mandar fotos** | Entrá al juego, parate frente al lugar y tocá **Mejorar este lugar** (tecla `I`) |
 | Usás **Claude o ChatGPT sin instalar nada** | [Esta guía](docs/sin-instalar.md) |
 | Querés inventar **un vecino** que charle | Lo mismo, pidiéndole un personaje |
+| Se te ocurre una **misión** o una historia | [Proponela acá](../../issues/new?template=6-idea.yml). Las misiones las arma el responsable del juego |
 | Encontraste un **error** | [Abrí un issue](../../issues/new/choose) |
 
 ## Qué entra y qué no
@@ -57,6 +58,10 @@ El detalle está en [CONTRIBUTING.md](CONTRIBUTING.md). Una persona mira cada ap
 | `docs/` | Las guías: [edificios](docs/guia-edificios.md), [espacios](docs/guia-espacios.md), [personajes](docs/guia-personajes.md), [ubicación](docs/ubicacion.md) |
 | `herramientas/` | `ubicar`, `validar` y `probar` |
 | `formato/` | Copia de las reglas con las que el juego lee los archivos. No se edita acá |
+
+## Quién lo hace y contacto
+
+Open City lo hace [Marcos Soto](https://marcosdh1987.github.io/cv/), ingeniero en sistemas, de MS InnovaTech. Si querés usar el proyecto con **fines académicos**, en una clase o en una investigación, o proponer algo en conjunto, escribile desde [su web](https://marcosdh1987.github.io/cv/) o mirá [su perfil de GitHub](https://github.com/marcosdh1987).
 
 ## Licencia
 
