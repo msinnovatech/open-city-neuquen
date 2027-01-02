@@ -2,7 +2,7 @@
 
 | Rol | Quién | Qué puede hacer |
 |---|---|---|
-| **Responsable** | Marcos Soto | Decide sobre el juego, las reglas y las licencias. Es el único que despliega |
+| **Responsable** | Marcos Soto | Decide sobre el juego, las reglas y las licencias. Es el único que mergea, y lo que mergea entra solo al juego |
 | **Revisores** | Personas invitadas por el responsable | Revisan y aprueban edificios, espacios y personajes |
 | **Colaboradores** | Cualquiera | Proponen edificios, espacios, personajes, ideas y mejoras a las guías |
 
@@ -20,8 +20,10 @@ Con varios aportes buenos y buen trato. El responsable invita; se puede decir qu
 
 ## Sacar algo
 
+Se revierte el PR, y en unos 5 minutos sale del juego.
+
 Cualquiera puede pedir que se saque un contenido que lo afecta. Lo que expone a una persona o es ofensivo **se saca primero y se conversa después**. El historial de git conserva lo que se publicó, así que lo grave se avisa en privado: [SECURITY.md](SECURITY.md).
 
 ## Qué no se decide acá
 
-El código del juego, las misiones, el servidor, las cuentas y los despliegues están en otro repositorio, que es privado. Las ideas para el juego son bienvenidas como issue, sin promesa de hacerlas.
+El código del juego, las misiones, el servidor y las cuentas están en otro repositorio, que es privado. Las ideas para el juego son bienvenidas como issue, sin promesa de hacerlas.

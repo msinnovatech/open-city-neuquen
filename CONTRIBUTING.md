@@ -47,8 +47,11 @@ Aportar no genera pago. Tu nombre, como lo pongas en `author`, queda en el archi
 ## Qué pasa con tu PR
 
 1. GitHub revisa el formato, que el lugar exista y que nadie lo haya hecho.
-2. Una persona mira la captura y los textos. Puede pedir cambios o no aceptarlo, y dice por qué.
-3. Lo aprobado entra al juego en el siguiente despliegue. No hay un plazo fijo: esto se hace en tiempo libre.
+2. GitHub agrega al PR imágenes de cómo queda en el juego.
+3. Una persona mira las imágenes y los textos. Puede pedir cambios o no aceptarlo, y dice por qué.
+4. Lo aprobado entra solo al juego, en unos 5 minutos. Recargá la página para verlo. La revisión no tiene un plazo fijo: se hace en tiempo libre.
+
+Si algo salió mal, se revierte el PR y en el mismo tiempo sale del juego.
 
 ## Si usás una IA
 
