@@ -1,5 +1,6 @@
 // El mapa del juego publicado: edificios, calles y nombres. Solo lee datos (JSON), nunca código.
 // JUEGO=http://127.0.0.1:8140 usa otra copia del juego.
+import {readFileSync} from 'node:fs';
 export const JUEGO=(process.env.JUEGO||'https://opencity.msinnovatech.com.ar').replace(/\/$/,'');
 export const CIUDAD='cities/neuquen/';
 const TESELA=400,guardado=new Map();
@@ -96,6 +97,25 @@ export function pie([x,z],[a,b],[c,d]){
   return [a+t*(c-a),b+t*(d-b)];
 }
 export const distancia=(p,a,b)=>largo(p,pie(p,a,b));
+
+const ESPACIOS={'':'parque o plaza',plaza:'plaza con piso',playground:'juegos',lawn:'pasto'};
+const adentro=([x,z],anillo)=>{let si=false;for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){const [a,b]=anillo[i],[c,d]=anillo[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)si=!si;}return si;};
+export const dentroDe=adentro;
+/** Plazas, parques y juegos del mapa que tocan un círculo, del más cercano al más lejano. */
+export async function espaciosCerca(p,radio=60){
+  const [{parks},{areas}]=await Promise.all([bajar(CIUDAD+'world/metro.json'),bajar(CIUDAD+'world/grounds.json')]);
+  return [...parks.map(([t,anillo])=>[t,anillo]),...areas.map(([t,,anillo])=>[t,anillo])].filter(([t,a])=>Object.hasOwn(ESPACIOS,t)&&a.length>2).map(([t,anillo])=>({
+    tipo:ESPACIOS[t],anillo,lejos:adentro(p,anillo)?0:Math.min(...anillo.map((a,i)=>distancia(p,a,anillo[(i+1)%anillo.length])))
+  })).filter(e=>e.lejos<=radio).sort((a,b)=>a.lejos-b.lejos);
+}
+const CALLES=JSON.parse(readFileSync(new URL('../formato/calles.json',import.meta.url)));
+/** El ancho con que el juego dibuja una calle; null si no pasan autos. */
+export const anchoDeCalle=(tipo,carriles)=>CALLES.sinAutos.includes(tipo)?null:carriles?Math.max(CALLES.minimo,CALLES.porCarril*carriles):CALLES.anchos[tipo]??CALLES.otra;
+/** Senderos y calles del mapa: {autos, ancho, camino}. */
+export async function caminosCerca(p,radio){
+  return (await bajar(CIUDAD+'world/metro.json')).roads.map(r=>{const ancho=anchoDeCalle(r[1],r[3]);return {autos:ancho!==null,ancho,camino:r[4]};})
+    .filter(({camino})=>camino.slice(1).some((q,i)=>distancia(p,camino[i],q)<radio));
+}
 
 /** De latitud y longitud a metros del juego: x crece al este, z al sur. */
 export async function desdeCoordenadas(lat,lon){

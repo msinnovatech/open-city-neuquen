@@ -3,14 +3,14 @@
 | Rol | Quién | Qué puede hacer |
 |---|---|---|
 | **Responsable** | Marcos Soto | Decide sobre el juego, las reglas y las licencias. Es el único que despliega |
-| **Revisores** | Personas invitadas por el responsable | Revisan y aprueban edificios y personajes |
-| **Colaboradores** | Cualquiera | Proponen edificios, personajes, ideas y mejoras a las guías |
+| **Revisores** | Personas invitadas por el responsable | Revisan y aprueban edificios, espacios y personajes |
+| **Colaboradores** | Cualquiera | Proponen edificios, espacios, personajes, ideas y mejoras a las guías |
 
 ## Cómo se decide
 
 - **Un aporte** necesita la revisión automática en verde y el sí de un revisor. Nadie aprueba lo propio, salvo el responsable mientras no haya otros revisores.
 - **Las reglas, las herramientas y `formato/`** las cambia el responsable, después de un issue donde se pueda opinar.
-- **Si dos personas hicieron el mismo edificio**, queda el que más se parece a la realidad. Si empatan, el que llegó primero.
+- **Si dos personas hicieron el mismo lugar**, queda el que más se parece a la realidad. Si empatan, el que llegó primero.
 - **Si la realidad cambió** (se pintó, se demolió, cerró un negocio), un PR con fotos nuevas reemplaza al anterior.
 - **Si no estás de acuerdo**, decilo en el PR con respeto. La última palabra es del responsable.
 

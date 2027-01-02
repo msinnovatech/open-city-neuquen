@@ -14,6 +14,14 @@
 
 Sale una lista y un plano numerado, `salida/ubicacion.svg`. En amarillo, los que se pueden hacer; en gris, los que ya están. El punto rojo es lo que buscaste.
 
+## Una plaza o un monumento
+
+Es lo mismo con `--espacio`. El plano muestra las plazas y los juegos del mapa. Al elegir una sale **cuadriculado en metros**, para anotar dónde va cada cosa.
+
+```bash
+node herramientas/ubicar.mjs --espacio "Alberdi y Santa Fe"
+```
+
 ## Cómo estar seguro
 
 - Contá los edificios desde la esquina, en el plano y en la calle.

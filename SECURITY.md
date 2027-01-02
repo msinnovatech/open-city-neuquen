@@ -12,7 +12,7 @@ No lo cuentes en un issue: es público.
 
 - Los aportes son **datos, nunca código**. El juego lee una lista cerrada de piezas y rechaza lo demás.
 - GitHub revisa cada PR con las herramientas de `main`, no con las del PR, sin claves y sin permiso de escritura.
-- Un PR que toca algo fuera de `edificios/` o `personajes/` no pasa la revisión automática.
+- Un PR que toca algo fuera de `edificios/`, `espacios/` o `personajes/` no pasa la revisión automática.
 - La vista previa corre solo en tu computadora y no manda nada al servidor del juego.
 
 Antes de abrir el fork de otra persona con Claude Code o Codex, mirá qué cambió en `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md` y `herramientas/`: esos archivos dan instrucciones o se ejecutan en tu computadora.

@@ -2,7 +2,7 @@
   "name": "open-city-neuquen",
   "private": true,
   "type": "module",
-  "description": "Edificios y personajes de Neuquén para el juego Open City",
+  "description": "Edificios, espacios y personajes de Neuquén para el juego Open City",
   "license": "SEE LICENSE IN LICENSE.md",
   "engines": {"node": ">=22.15"},
   "scripts": {

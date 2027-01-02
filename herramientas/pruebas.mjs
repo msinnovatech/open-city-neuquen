@@ -7,12 +7,13 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {cleanPlace} from '../formato/cities/neuquen/place-format.js';
-import {distancia,paredes,simple} from './juego.mjs';
-import {revisarDibujo,revisarTexto,textos} from './validar.mjs';
+import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
+import {anchoDeCalle,distancia,paredes,simple} from './juego.mjs';
+import {revisarDibujo,revisarSolidos,revisarTexto,textos} from './validar.mjs';
 
 const RAIZ=fileURLToPath(new URL('..',import.meta.url)),leer=f=>JSON.parse(readFileSync(join(RAIZ,f)));
 const correr=(raiz,...mas)=>spawnSync(process.execPath,[join(RAIZ,'herramientas/validar.mjs'),'--sin-red','--raiz',raiz,...mas],{encoding:'utf8',env:{...process.env,GITHUB_STEP_SUMMARY:''}});
-const copia=()=>{const d=mkdtempSync(join(tmpdir(),'aporte-'));for(const c of ['edificios','personajes'])cpSync(join(RAIZ,c),join(d,c),{recursive:true});return d;};
+const copia=()=>{const d=mkdtempSync(join(tmpdir(),'aporte-'));for(const c of ['edificios','espacios','personajes'])cpSync(join(RAIZ,c),join(d,c),{recursive:true});return d;};
 
 test('todo lo que está en el repo pasa la revisión',()=>{const r=correr(RAIZ);assert.equal(r.status,0,r.stdout);});
 
@@ -47,11 +48,11 @@ test('un dibujo lejos, muy alto o muy pesado no entra',()=>{
   assert.throws(()=>revisarDibujo(lugar(Array(3).fill({...caja,x:muchas,y:{from:1,to:5,count:20}})),e),/cajas/);
 });
 
-test('un PR solo puede tocar edificios y personajes',()=>{
+test('un PR solo puede tocar edificios, espacios y personajes',()=>{
   const d=copia(),lista=join(d,'lista');
   const pr=(...archivos)=>{writeFileSync(lista,archivos.join('\0')+'\0');return correr(d,'--cambios',lista);};
-  assert.equal(pr('edificios/columbia.json').status,0);
-  for(const f of ['herramientas/validar.mjs','.github/workflows/validar.yml','CLAUDE.md','edificios/../CLAUDE.md','edificios/x/y.json','edificios/foto.jpg','.claude/settings.json'])assert.equal(pr(f).status,1,f);
+  assert.equal(pr('edificios/columbia.json','espacios/plazaDelPerro.json').status,0);
+  for(const f of ['herramientas/validar.mjs','.github/workflows/validar.yml','CLAUDE.md','edificios/../CLAUDE.md','edificios/x/y.json','edificios/foto.jpg','espacios/plano.svg','.claude/settings.json'])assert.equal(pr(f).status,1,f);
   const r=pr('edificios/yaNoEsta.json');
   assert.equal(r.status,0);assert.match(r.stdout,/Borra/);
 });
@@ -80,4 +81,23 @@ test('un edificio no puede usar el nombre de un lugar que ya está en el código
   writeFileSync(join(d,'edificios/bricks.json'),JSON.stringify(otro));
   const r=correr(d,'edificios/bricks.json');// sin red
   assert.equal(r.status,1);assert.match(r.stdout,/ya tiene un lugar que se llama "bricks"/);
+});
+
+test('el ejemplo de la guía de espacios es un espacio',()=>{
+  const [,json]=readFileSync(join(RAIZ,'docs/guia-espacios.md'),'utf8').match(/```json\n([\s\S]*?)```/);
+  assert.deepEqual(cleanSpace(JSON.parse(json)).measure(),{boxes:2,plates:0,tubes:1,grounds:1,texts:0,solids:2});
+});
+
+test('lo sólido de una plaza no va en la calle ni adentro de un edificio',()=>{
+  const plaza=(x,z,largo=1)=>cleanSpace({id:'plaza',name:'Plaza',at:[100,100],area:[[-20,-20],[20,-20],[20,20],[-20,20]],pieces:[{piece:'solid',at:[x,0,z],size:[1,1,largo]}]});
+  const calle={autos:true,ancho:6.7,camino:[[80,110],[120,110]]},sendero={autos:false,camino:[[80,100],[120,100]]},casa={anillo:[[85,85],[95,85],[95,95],[85,95]]};
+  revisarSolidos(plaza(0,0),[calle,sendero],[casa]);
+  assert.throws(()=>revisarSolidos(plaza(0,10),[calle],[]),/en medio de una calle, en /);
+  // Uno largo la cruza sin tener una punta ni el centro en ella.
+  assert.throws(()=>revisarSolidos(plaza(0,0,36),[calle],[]),/en medio de una calle/);
+  // Una avenida es más ancha.
+  revisarSolidos(plaza(0,4),[calle],[]);
+  assert.throws(()=>revisarSolidos(plaza(0,4),[{...calle,ancho:anchoDeCalle('primary',4)}],[]),/en medio de una calle/);
+  assert.deepEqual([anchoDeCalle('footway',0),anchoDeCalle('residential',0),anchoDeCalle('primary',4)],[null,7,13.4]);
+  assert.throws(()=>revisarSolidos(plaza(-10,-10),[],[casa]),/adentro de un edificio/);
 });

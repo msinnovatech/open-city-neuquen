@@ -4,10 +4,10 @@ Gracias por sumarte. Estas son las reglas, y valen para todos, también para qui
 
 ## Un aporte
 
-- **Un pull request, un edificio o un personaje.** Así se revisa rápido. Una cuadra entera también vale, si son edificios de al lado.
-- **Solo archivos de `edificios/` o `personajes/`.** Para cambiar guías o herramientas, abrí antes un issue.
+- **Un pull request, un edificio, un espacio o un personaje.** Así se revisa rápido. Una cuadra entera también vale, si son edificios de al lado.
+- **Solo archivos de `edificios/`, `espacios/` o `personajes/`.** Para cambiar guías o herramientas, abrí antes un issue.
 - **Tiene que pasar la revisión automática:** `node herramientas/validar.mjs`.
-- **Mostralo.** En el PR pegá una captura del juego con tu edificio. No pegues la foto original si se ve gente, una patente o el interior de una casa.
+- **Mostralo.** En el PR pegá una captura del juego con lo que hiciste. No pegues la foto original si se ve gente, una patente o el interior de una casa.
 
 ## Las fotos
 
@@ -23,7 +23,7 @@ Gracias por sumarte. Estas son las reglas, y valen para todos, también para qui
 - **Datos de personas:** nombres de dueños, direcciones escritas de casas particulares, patentes, quién vive en un lugar.
 - Lo que no se ve desde la calle: patios, interiores, cámaras, alarmas o cómo se entra a un lugar.
 - Grafitis o insultos sobre edificios reales, aunque en la realidad estén.
-- Edificios inventados. Si no está en la ciudad, no está en el juego.
+- Edificios o plazas inventados. Si no está en la ciudad, no está en el juego.
 - Personajes que sean personas reales, famosas o no.
 - Logos copiados como imagen. Se dibujan con formas simples y texto, solo para reconocer el lugar.
 
@@ -46,7 +46,7 @@ Aportar no genera pago. Tu nombre, como lo pongas en `author`, queda en el archi
 
 ## Qué pasa con tu PR
 
-1. GitHub revisa el formato, que el edificio exista y que nadie lo haya hecho.
+1. GitHub revisa el formato, que el lugar exista y que nadie lo haya hecho.
 2. Una persona mira la captura y los textos. Puede pedir cambios o no aceptarlo, y dice por qué.
 3. Lo aprobado entra al juego en el siguiente despliegue. No hay un plazo fijo: esto se hace en tiempo libre.
 

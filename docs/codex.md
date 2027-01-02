@@ -5,6 +5,7 @@ El recorrido es el mismo que con Claude Code: las mismas preguntas, el mismo arc
 | Qué | Claude Code | Codex |
 |---|---|---|
 | Sumar un edificio | `/edificio` | `$edificio` |
+| Sumar una plaza | `/espacio` | `$espacio` |
 | Sumar un vecino | `/personaje` | `$personaje` |
 | Darle las fotos | Ponelas en `fotos/` o pegalas en el chat | Pegalas en el chat, o abrilo con `codex -i fotos/frente.jpg` |
 

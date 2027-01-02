@@ -1,0 +1,30 @@
+name: Quiero sumar una plaza o un monumento
+description: Pedí el plano para hacerlo con una IA en la web, o avisá que lo estás haciendo.
+title: "Espacio: "
+labels: [espacio]
+body:
+  - type: input
+    id: lugar
+    attributes:
+      label: Dónde queda
+      placeholder: La plaza de Pehuén y Villegas, la parte de los juegos
+    validations:
+      required: true
+  - type: input
+    id: que
+    attributes:
+      label: Qué hay
+      placeholder: Un perro gigante de madera con dos toboganes
+    validations:
+      required: true
+  - type: dropdown
+    id: como
+    attributes:
+      label: Qué necesitás
+      options:
+        - El punto y el contorno del mapa, para hacerlo con una IA en la web
+        - Nada, lo estoy haciendo con Claude Code o Codex
+        - Que lo haga otra persona
+        - Mejorar uno que ya está hecho
+    validations:
+      required: true

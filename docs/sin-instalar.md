@@ -15,4 +15,6 @@ Se puede hacer un edificio con Claude o ChatGPT, en la web o el celular. La dife
 4. En GitHub entrá a la carpeta [`edificios/`](../edificios), tocá **Add file → Create new file**, poné de nombre `<id>.json` y pegá el resultado. GitHub arma el fork solo.
 5. Tocá **Propose changes** y abrí el pull request. Si la revisión marca un error, copiáselo a la IA y pegá la corrección.
 
+Para una **plaza o un monumento** es igual, con el issue "Quiero sumar una plaza", la [guía de espacios](guia-espacios.md), el ejemplo [plazaDelPerro.json](../espacios/plazaDelPerro.json) y la carpeta [`espacios/`](../espacios).
+
 ¿Es mucho? Mandá solo las fotos desde el juego: parate frente al lugar y tocá **Mejorar este lugar**. Eso también ayuda.

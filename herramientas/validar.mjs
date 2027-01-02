@@ -1,4 +1,4 @@
-// Revisa edificios y personajes con las mismas reglas que usa el juego.
+// Revisa edificios, espacios y personajes con las mismas reglas que usa el juego.
 //
 //   node herramientas/validar.mjs                 todos
 //   node herramientas/validar.mjs edificios/x.json
@@ -12,12 +12,13 @@ import {basename,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {cleanPlace,LIMITS} from '../formato/cities/neuquen/place-format.js';
+import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
 import {wall} from '../formato/cities/neuquen/facade.js';
 import {cleanCharacter} from '../formato/src/characters.js';
-import {edificiosCerca,paredes} from './juego.mjs';
+import {caminosCerca,dentroDe,distancia,edificiosCerca,paredes} from './juego.mjs';
 
 const AQUI=fileURLToPath(new URL('..',import.meta.url)),PESO=60_000;
-const TIPOS={edificios:cleanPlace,personajes:cleanCharacter};
+const TIPOS={edificios:cleanPlace,espacios:cleanSpace,personajes:cleanCharacter};
 const ocupados=JSON.parse(readFileSync(join(AQUI,'formato/ocupados.json')));
 const nombres=JSON.parse(readFileSync(join(AQUI,'formato/nombres.json')));
 const mal=texto=>{throw Error(texto);};
@@ -65,6 +66,33 @@ async function revisarLugar(lugar,otros){
   return revisarDibujo(lugar,e);
 }
 
+/** Lo sólido de un espacio, contra las calles y los edificios del mapa. */
+export function revisarSolidos(espacio,caminos,edificios){
+  const puntos=[];
+  const medio=(...q)=>[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length];
+  espacio.draw({ground(){},plate(){},tube(){},text(){},box(f,[x,,z]){puntos.push([[x,z],'una pieza']);},solid(anillo){
+    // Todo el contorno, un punto por metro: uno largo puede cruzar una calle sin tener ninguna punta en ella.
+    puntos.push([medio(...anillo),'un "solid"']);
+    anillo.forEach(([x,z],i)=>{const [u,v]=anillo[(i+1)%anillo.length],n=Math.ceil(Math.hypot(u-x,v-z));for(let k=0;k<n;k++)puntos.push([[x+(u-x)*k/n,z+(v-z)*k/n],'un "solid"']);});
+  }});
+  const desde=([x,z])=>`${(x-espacio.at[0]).toFixed(1)}, ${(z-espacio.at[1]).toFixed(1)}`;
+  for(const [p,que] of puntos){
+    if(edificios.some(e=>dentroDe(p,e.anillo)))mal(`${que} cae adentro de un edificio del mapa, en ${desde(p)}`);
+    if(que!=='una pieza'&&caminos.some(c=>c.autos&&c.camino.slice(1).some((q,i)=>distancia(p,c.camino[i],q)<c.ancho/2)))mal(`${que} está en medio de una calle, en ${desde(p)}: los autos chocarían`);
+  }
+}
+async function revisarEspacio(espacio,otros){
+  const lejos=Math.max(...espacio.area.map(p=>Math.hypot(p[0]-espacio.at[0],p[1]-espacio.at[1])));
+  const pisado=otros.find(o=>o.id!==espacio.id&&(o.area.some(p=>dentroDe(p,espacio.area))||espacio.area.some(p=>dentroDe(p,o.area))||dentroDe(espacio.at,o.area)));
+  if(pisado)mal(`se pisa con ${pisado.id}.json: mejorá ese archivo o achicá el "area"`);
+  // Un edificio se busca por su centro: uno grande puede meterse en la plaza y tenerlo lejos.
+  const [caminos,edificios]=await Promise.all([caminosCerca(espacio.at,lejos+10),edificiosCerca(espacio.at,lejos+100)]);
+  if(!caminos.length)mal('ahí no hay ninguna calle ni sendero del mapa: revisá "at"');
+  revisarSolidos(espacio,caminos,edificios);
+  const n=espacio.measure();
+  return `${n.boxes} cajas, ${n.plates} triángulos, ${n.tubes} tubos, ${n.solids} sólidos`;
+}
+
 function leer(ruta){
   const s=lstatSync(ruta);
   if(!s.isFile())mal('no es un archivo común');
@@ -78,26 +106,27 @@ async function principal(){
   const decir=t=>{console.log(t);informe.push(t);};
   let pedidos=positionals;
   if(v.cambios){
-    const todos=readFileSync(v.cambios,'utf8').split('\0').filter(Boolean),propios=todos.filter(f=>/^(edificios|personajes)\/[a-z][a-zA-Z0-9-]{1,30}\.json$/.test(f));
+    const todos=readFileSync(v.cambios,'utf8').split('\0').filter(Boolean),propios=todos.filter(f=>/^(edificios|espacios|personajes)\/[a-z][a-zA-Z0-9-]{1,30}\.json$/.test(f));
     const ajenos=todos.filter(f=>!propios.includes(f));
     if(ajenos.length){fallas++;decir(`✗ Este PR toca archivos que no son aportes y los decide quien mantiene el repo: ${ajenos.slice(0,10).map(f=>JSON.stringify(f)).join(', ')}`);}
     // Uno borrado no está para revisar, pero lo tiene que ver una persona.
     for(const f of propios.filter(f=>!existsSync(join(raiz,f))))decir(`! Borra ${f}`);
     pedidos=propios.filter(f=>existsSync(join(raiz,f)));
-  }else if(!pedidos.length)pedidos=Object.keys(TIPOS).flatMap(t=>readdirSync(join(raiz,t)).filter(f=>!f.startsWith('.')).map(f=>`${t}/${f}`));
-  const otros=readdirSync(join(raiz,'edificios')).filter(f=>f.endsWith('.json')).flatMap(f=>{try{return [cleanPlace(leer(join(raiz,'edificios',f)))];}catch{return [];}});
+  }else if(!pedidos.length)pedidos=Object.keys(TIPOS).filter(t=>existsSync(join(raiz,t))).flatMap(t=>readdirSync(join(raiz,t)).filter(f=>!f.startsWith('.')).map(f=>`${t}/${f}`));
+  const hechos=(tipo,limpiar)=>!existsSync(join(raiz,tipo))?[]:readdirSync(join(raiz,tipo)).filter(f=>f.endsWith('.json')).flatMap(f=>{try{return [limpiar(leer(join(raiz,tipo,f)))];}catch{return [];}});
+  const otros=hechos('edificios',cleanPlace),otrosEspacios=hechos('espacios',cleanSpace);
   for(const pedido of pedidos){
     const ruta=resolve(raiz,pedido),tipo=basename(resolve(ruta,'..'));
     try{
-      if(!Object.hasOwn(TIPOS,tipo))mal('tiene que estar en edificios/ o en personajes/');
+      if(!Object.hasOwn(TIPOS,tipo))mal('tiene que estar en edificios/, espacios/ o personajes/');
       const crudo=leer(ruta),limpio=TIPOS[tipo](crudo);
       if(basename(ruta)!==limpio.id+'.json')mal(`el archivo se tiene que llamar ${limpio.id}.json, como su "id"`);
       if(tipo==='edificios'&&nombres.includes(limpio.id))mal(`el juego ya tiene un lugar que se llama "${limpio.id}": elegí otro "id"`);
       revisarTexto(crudo);
-      const cajas=tipo==='edificios'&&!v['sin-red']?await revisarLugar(limpio,otros):null;
-      decir(`✓ ${tipo}/${limpio.id}.json${cajas?`, ${cajas} cajas`:''}`);
+      const detalle=v['sin-red']||tipo==='personajes'?null:tipo==='edificios'?`${await revisarLugar(limpio,otros)} cajas`:await revisarEspacio(limpio,otrosEspacios);
+      decir(`✓ ${tipo}/${limpio.id}.json${detalle?`, ${detalle}`:''}`);
       decir(`    Textos para mirar: ${textos(crudo).map(t=>JSON.stringify(t)).join(' · ')}`);
-    }catch(e){fallas++;decir(`✗ ${JSON.stringify(pedido)}: ${e.message.replace(/^bad (place|character): /,'hay que corregir ')}`);}
+    }catch(e){fallas++;decir(`✗ ${JSON.stringify(pedido)}: ${e.message.replace(/^bad (place|space|character): /,'hay que corregir ')}`);}
   }
   decir(fallas?`\n${fallas} para corregir.`:`\nTodo bien: ${pedidos.length} archivos.`);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'```text\n'+informe.join('\n').replaceAll('```',"'''")+'\n```\n');
