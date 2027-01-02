@@ -1,0 +1,23 @@
+{
+ "sinAutos": [
+  "corridor",
+  "cycleway",
+  "footway",
+  "path",
+  "pedestrian",
+  "steps"
+ ],
+ "porCarril": 3.35,
+ "minimo": 3.75,
+ "anchos": {
+  "primary": 12,
+  "trunk": 12,
+  "secondary": 10,
+  "tertiary": 9,
+  "residential": 7,
+  "unclassified": 7,
+  "living_street": 6,
+  "service": 5
+ },
+ "otra": 6
+}

@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {cleanPlace} from '../formato/cities/neuquen/place-format.js';
 import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
-import {distancia,paredes,simple} from './juego.mjs';
+import {anchoDeCalle,distancia,paredes,simple} from './juego.mjs';
 import {revisarDibujo,revisarSolidos,revisarTexto,textos} from './validar.mjs';
 
 const RAIZ=fileURLToPath(new URL('..',import.meta.url)),leer=f=>JSON.parse(readFileSync(join(RAIZ,f)));
@@ -89,9 +89,15 @@ test('el ejemplo de la guía de espacios es un espacio',()=>{
 });
 
 test('lo sólido de una plaza no va en la calle ni adentro de un edificio',()=>{
-  const plaza=(x,z)=>cleanSpace({id:'plaza',name:'Plaza',at:[100,100],area:[[-20,-20],[20,-20],[20,20],[-20,20]],pieces:[{piece:'solid',at:[x,0,z],size:[1,1,1]}]});
-  const calle={autos:true,camino:[[80,110],[120,110]]},sendero={autos:false,camino:[[80,100],[120,100]]},casa={anillo:[[85,85],[95,85],[95,95],[85,95]]};
+  const plaza=(x,z,largo=1)=>cleanSpace({id:'plaza',name:'Plaza',at:[100,100],area:[[-20,-20],[20,-20],[20,20],[-20,20]],pieces:[{piece:'solid',at:[x,0,z],size:[1,1,largo]}]});
+  const calle={autos:true,ancho:6.7,camino:[[80,110],[120,110]]},sendero={autos:false,camino:[[80,100],[120,100]]},casa={anillo:[[85,85],[95,85],[95,95],[85,95]]};
   revisarSolidos(plaza(0,0),[calle,sendero],[casa]);
   assert.throws(()=>revisarSolidos(plaza(0,10),[calle],[]),/en medio de una calle, en /);
+  // Uno largo la cruza sin tener una punta ni el centro en ella.
+  assert.throws(()=>revisarSolidos(plaza(0,0,36),[calle],[]),/en medio de una calle/);
+  // Una avenida es más ancha.
+  revisarSolidos(plaza(0,4),[calle],[]);
+  assert.throws(()=>revisarSolidos(plaza(0,4),[{...calle,ancho:anchoDeCalle('primary',4)}],[]),/en medio de una calle/);
+  assert.deepEqual([anchoDeCalle('footway',0),anchoDeCalle('residential',0),anchoDeCalle('primary',4)],[null,7,13.4]);
   assert.throws(()=>revisarSolidos(plaza(-10,-10),[],[casa]),/adentro de un edificio/);
 });

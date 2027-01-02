@@ -1,5 +1,6 @@
 // El mapa del juego publicado: edificios, calles y nombres. Solo lee datos (JSON), nunca código.
 // JUEGO=http://127.0.0.1:8140 usa otra copia del juego.
+import {readFileSync} from 'node:fs';
 export const JUEGO=(process.env.JUEGO||'https://opencity.msinnovatech.com.ar').replace(/\/$/,'');
 export const CIUDAD='cities/neuquen/';
 const TESELA=400,guardado=new Map();
@@ -107,10 +108,12 @@ export async function espaciosCerca(p,radio=60){
     tipo:ESPACIOS[t],anillo,lejos:adentro(p,anillo)?0:Math.min(...anillo.map((a,i)=>distancia(p,a,anillo[(i+1)%anillo.length])))
   })).filter(e=>e.lejos<=radio).sort((a,b)=>a.lejos-b.lejos);
 }
-const PEATONAL=new Set(['footway','path','pedestrian','steps','cycleway','corridor','elevator','traffic_island']);
-/** Senderos y calles del mapa: {autos, camino}. */
+const CALLES=JSON.parse(readFileSync(new URL('../formato/calles.json',import.meta.url)));
+/** El ancho con que el juego dibuja una calle; null si no pasan autos. */
+export const anchoDeCalle=(tipo,carriles)=>CALLES.sinAutos.includes(tipo)?null:carriles?Math.max(CALLES.minimo,CALLES.porCarril*carriles):CALLES.anchos[tipo]??CALLES.otra;
+/** Senderos y calles del mapa: {autos, ancho, camino}. */
 export async function caminosCerca(p,radio){
-  return (await bajar(CIUDAD+'world/metro.json')).roads.map(r=>({autos:!PEATONAL.has(r[1]),camino:r[4]}))
+  return (await bajar(CIUDAD+'world/metro.json')).roads.map(r=>{const ancho=anchoDeCalle(r[1],r[3]);return {autos:ancho!==null,ancho,camino:r[4]};})
     .filter(({camino})=>camino.slice(1).some((q,i)=>distancia(p,camino[i],q)<radio));
 }
 

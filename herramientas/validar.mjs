@@ -70,18 +70,23 @@ async function revisarLugar(lugar,otros){
 export function revisarSolidos(espacio,caminos,edificios){
   const puntos=[];
   const medio=(...q)=>[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length];
-  espacio.draw({ground(){},plate(){},tube(){},text(){},box(f,[x,,z]){puntos.push([[x,z],'una pieza']);},solid(anillo){for(const p of [...anillo,medio(...anillo)])puntos.push([p,'un "solid"']);}});
+  espacio.draw({ground(){},plate(){},tube(){},text(){},box(f,[x,,z]){puntos.push([[x,z],'una pieza']);},solid(anillo){
+    // Todo el contorno, un punto por metro: uno largo puede cruzar una calle sin tener ninguna punta en ella.
+    puntos.push([medio(...anillo),'un "solid"']);
+    anillo.forEach(([x,z],i)=>{const [u,v]=anillo[(i+1)%anillo.length],n=Math.ceil(Math.hypot(u-x,v-z));for(let k=0;k<n;k++)puntos.push([[x+(u-x)*k/n,z+(v-z)*k/n],'un "solid"']);});
+  }});
   const desde=([x,z])=>`${(x-espacio.at[0]).toFixed(1)}, ${(z-espacio.at[1]).toFixed(1)}`;
   for(const [p,que] of puntos){
     if(edificios.some(e=>dentroDe(p,e.anillo)))mal(`${que} cae adentro de un edificio del mapa, en ${desde(p)}`);
-    if(que!=='una pieza'&&caminos.some(c=>c.autos&&c.camino.slice(1).some((q,i)=>distancia(p,c.camino[i],q)<3)))mal(`${que} está en medio de una calle, en ${desde(p)}: los autos chocarían`);
+    if(que!=='una pieza'&&caminos.some(c=>c.autos&&c.camino.slice(1).some((q,i)=>distancia(p,c.camino[i],q)<c.ancho/2)))mal(`${que} está en medio de una calle, en ${desde(p)}: los autos chocarían`);
   }
 }
 async function revisarEspacio(espacio,otros){
   const lejos=Math.max(...espacio.area.map(p=>Math.hypot(p[0]-espacio.at[0],p[1]-espacio.at[1])));
   const pisado=otros.find(o=>o.id!==espacio.id&&(o.area.some(p=>dentroDe(p,espacio.area))||espacio.area.some(p=>dentroDe(p,o.area))||dentroDe(espacio.at,o.area)));
   if(pisado)mal(`se pisa con ${pisado.id}.json: mejorá ese archivo o achicá el "area"`);
-  const [caminos,edificios]=await Promise.all([caminosCerca(espacio.at,lejos+10),edificiosCerca(espacio.at,lejos+10)]);
+  // Un edificio se busca por su centro: uno grande puede meterse en la plaza y tenerlo lejos.
+  const [caminos,edificios]=await Promise.all([caminosCerca(espacio.at,lejos+10),edificiosCerca(espacio.at,lejos+100)]);
   if(!caminos.length)mal('ahí no hay ninguna calle ni sendero del mapa: revisá "at"');
   revisarSolidos(espacio,caminos,edificios);
   const n=espacio.measure();

@@ -174,7 +174,7 @@ export function cleanSpace(raw){
       },
       plate:points=>take('plates',points),
       tube:(points,radius)=>take('tubes',points,radius),
-      text:(text,p)=>take('texts',[p]),
+      text:(text,[x,y,z],[w,h],turn)=>take('texts',[-1,1].flatMap(a=>[-1,1].map(b=>turned([a*w/2,b*h/2,0],[x,y,z,turn])))),
       solid:(points,y)=>take('solids',points.map(([x,z])=>[x,y,z]))
     });
     return n;
