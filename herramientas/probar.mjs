@@ -2,36 +2,60 @@
 //
 //   node herramientas/probar.mjs miEdificio           lo abre parado frente al edificio
 //   node herramientas/probar.mjs miEdificio --puerto 8160
+//   node herramientas/probar.mjs miPlaza --desde "-8,-17,148" --desde "26,-10,246"
 //
-// Saca tres capturas solas (de frente, desde la izquierda y desde la derecha) y las deja en
+// En una plaza, --desde dice dónde se paró quien sacó cada foto: x, z (metros desde "at") y rumbo al que
+// miraba (0 norte, 90 este). Sin eso, la mira desde los cuatro lados. Siempre saca una desde arriba.
+//
+// Saca solo las capturas (de un edificio: de frente, desde la izquierda y desde la derecha) y las deja en
 // salida/, para compararlas con las fotos. Ctrl+C para terminar.
 import {createServer} from 'node:http';
 import {existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {cleanPlace} from '../formato/cities/neuquen/place-format.js';
+import {cleanSpace} from '../formato/cities/neuquen/space-format.js';
 import {cleanCharacter} from '../formato/src/characters.js';
 import {CIUDAD,JUEGO} from './juego.mjs';
 
 const RAIZ=new URL('../',import.meta.url),fin=t=>{console.log(t);process.exit(1);};
-const {values:v,positionals:[id]}=parseArgs({allowPositionals:true,options:{puerto:{type:'string',default:'8150'}}});
-const ids=carpeta=>readdirSync(new URL(carpeta+'/',RAIZ)).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5));
-const edificios=ids('edificios'),personajes=ids('personajes'),puerto=Number(v.puerto);
-if(!id||![...edificios,...personajes].includes(id))fin(`Decime cuál: node herramientas/probar.mjs <id>\n  ${[...edificios,...personajes].join(', ')}`);
+// Un --desde puede empezar con "-": se une a su opción para que no parezca otra.
+const args=process.argv.slice(2);
+for(let i=0;i<args.length-1;i++)if(args[i]==='--desde')args.splice(i,2,`--desde=${args[i+1]}`);
+const {values:v,positionals:[id]}=parseArgs({args,allowPositionals:true,options:{puerto:{type:'string',default:'8150'},desde:{type:'string',multiple:true}}});
+const ids=carpeta=>!existsSync(new URL(carpeta+'/',RAIZ))?[]:readdirSync(new URL(carpeta+'/',RAIZ)).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5));
+const edificios=ids('edificios'),personajes=ids('personajes'),espacios=ids('espacios'),puerto=Number(v.puerto);
+const todos=[...edificios,...espacios,...personajes];
+if(!id||!todos.includes(id))fin(`Decime cuál: node herramientas/probar.mjs <id>\n  ${todos.join(', ')}`);
 if(!(puerto>1023&&puerto<65536))fin('--puerto va de 1024 a 65535');
 
-const esLugar=edificios.includes(id),archivo=new URL(`${esLugar?'edificios':'personajes'}/${id}.json`,RAIZ);
-const leer=()=>{const crudo=JSON.parse(readFileSync(archivo,'utf8'));return esLugar?cleanPlace(crudo):cleanCharacter(crudo);};
+const esLugar=edificios.includes(id),esEspacio=espacios.includes(id),archivo=new URL(`${esLugar?'edificios':esEspacio?'espacios':'personajes'}/${id}.json`,RAIZ);
+const leer=()=>(esLugar?cleanPlace:esEspacio?cleanSpace:cleanCharacter)(JSON.parse(readFileSync(archivo,'utf8')));
+const desde=(v.desde??[]).slice(0,8).map(t=>{const n=t.split(',').map(Number);return n.length===3&&n.every(Number.isFinite)?n:fin('--desde son tres números: x,z,rumbo');});
+if(desde.length&&!esEspacio)fin('--desde es para plazas y otros espacios');
 let limpio;
 try{limpio=leer();}catch(e){fin(`${id}.json no está listo: ${e.message}\nProbá: node herramientas/validar.mjs`);}
-if(esLugar){
-  const r=await fetch(`${JUEGO}/${CIUDAD}place-format.js`).catch(e=>fin(`No pude abrir el juego (${JUEGO}): ${e.message}`));
-  if(!r.ok)fin('El juego publicado todavía no lee edificios de este repo. La vista previa va a andar cuando se despliegue esa versión; mientras tanto, validar.mjs sí funciona.');
-  if(await r.text()!==readFileSync(new URL('formato/cities/neuquen/place-format.js',RAIZ),'utf8'))console.log('Aviso: el juego publicado y este repo tienen versiones distintas de las reglas. Actualizá el repo con git pull.');
+if(esLugar||esEspacio){
+  const reglas=esLugar?'place-format.js':'space-format.js',r=await fetch(`${JUEGO}/${CIUDAD}${reglas}`).catch(e=>fin(`No pude abrir el juego (${JUEGO}): ${e.message}`));
+  if(!r.ok)fin('El juego publicado todavía no lee este tipo de archivo. La vista previa va a andar cuando se despliegue esa versión; mientras tanto, validar.mjs sí funciona.');
+  if(await r.text()!==readFileSync(new URL('formato/cities/neuquen/'+reglas,RAIZ),'utf8'))console.log('Aviso: el juego publicado y este repo tienen versiones distintas de las reglas. Actualizá el repo con git pull.');
 }
 
+/** Desde donde se sacaron las fotos, o desde los cuatro lados y desde arriba. */
+function miradasDeEspacio(){
+  const [x0,z0]=limpio.at,rad=Math.PI/180,vista=(nombre,x,z,rumbo,height,pitch)=>({nombre,vista:{camera:{x,z,height,yaw:rumbo,pitch},look:{x:x+20*Math.sin(rumbo*rad),z:z-20*Math.cos(rumbo*rad)}}});
+  // Lo dibujado, y no el área: una plaza grande puede tener los juegos en una punta.
+  const xs=[],zs=[],ver=([x,z])=>{xs.push(x);zs.push(z);};
+  limpio.draw({ground(){},plate(q){q.forEach(([x,,z])=>ver([x,z]));},tube(q){q.forEach(([x,,z])=>ver([x,z]));},box(f,[x,,z]){ver([x,z]);},text(t,[x,,z]){ver([x,z]);},solid(){}});
+  if(!xs.length)for(const p of limpio.area)ver(p);
+  const medio=a=>(Math.min(...a)+Math.max(...a))/2,mx=medio(xs),mz=medio(zs),r=Math.max(8,Math.min(60,Math.hypot(Math.max(...xs)-mx,Math.max(...zs)-mz)+6));
+  const arriba=vista('arriba',mx-Math.sin(.6)*r,mz+Math.cos(.6)*r,.6/rad,r*.85,38);
+  if(desde.length)return [...desde.map(([x,z,rumbo],i)=>vista(`foto${i+1}`,x0+x,z0+z,rumbo,1.7,0)),arriba];
+  return [['norte',180],['este',270],['sur',0],['oeste',90]].map(([n,g])=>vista(n,mx-Math.sin(g*rad)*r,mz+Math.cos(g*rad)*r,g,2.2,4)).concat(arriba);
+}
 /** Tres miradas: de frente y a 40 grados de cada lado. */
 function miradas(){
   limpio=leer();
+  if(esEspacio)return miradasDeEspacio();
   let medio,afuera,ancho;
   if(esLugar){
     const [[a,b]]=Object.values(limpio.ends).sort(([p,q],[r,s])=>Math.hypot(r[0]-s[0],r[1]-s[1])-Math.hypot(p[0]-q[0],p[1]-q[1]));
@@ -57,14 +81,14 @@ for(const {nombre,vista} of [...miradas.slice(1),miradas[0]]){
 </script>`;
 
 const TIPO={'.json':'application/json; charset=utf-8'};
-const propio=new Map([...edificios.map(e=>[`/${CIUDAD}places/${e}.json`,`edificios/${e}.json`]),...personajes.map(p=>[`/${CIUDAD}characters/${p}.json`,`personajes/${p}.json`])]);
+const propio=new Map([...edificios.map(e=>[`/${CIUDAD}places/${e}.json`,`edificios/${e}.json`]),...espacios.map(e=>[`/${CIUDAD}spaces/${e}.json`,`espacios/${e}.json`]),...personajes.map(p=>[`/${CIUDAD}characters/${p}.json`,`personajes/${p}.json`])]);
 const servidor=createServer(async(req,res)=>{
   const responder=(codigo,tipo,cuerpo)=>{res.writeHead(codigo,{'Content-Type':tipo,'Cache-Control':'no-store'});res.end(cuerpo);};
   try{
     // Solo para quien abrió esta dirección: otra página del navegador no puede usar este servidor.
     if(![`127.0.0.1:${puerto}`,`localhost:${puerto}`].includes(req.headers.host))return responder(403,'text/plain','no');
     const ruta=new URL(req.url,'http://x').pathname;
-    if(req.method==='POST'&&/^\/_captura\/(frente|izquierda|derecha)$/.test(ruta)&&req.headers['x-open-city']==='captura'){
+    if(req.method==='POST'&&/^\/_captura\/(frente|izquierda|derecha|norte|este|sur|oeste|arriba|foto[1-8])$/.test(ruta)&&req.headers['x-open-city']==='captura'){
       const partes=[];let peso=0;
       for await(const p of req){peso+=p.length;if(peso>8e6)return responder(413,'text/plain','grande');partes.push(p);}
       const nombre=`${id}-${ruta.split('/').at(-1)}.jpg`;
@@ -80,7 +104,7 @@ const servidor=createServer(async(req,res)=>{
     if(!r.ok)return responder(r.status,'text/plain','');
     if(ruta===`/${CIUDAD}manifest.json`){
       const m=await r.json();
-      m.facades=[...new Set([...m.facades??[],...edificios])];m.characters=[...new Set([...m.characters??[],...personajes])];
+      m.facades=[...new Set([...m.facades??[],...edificios])];m.spaces=[...new Set([...m.spaces??[],...espacios])];m.characters=[...new Set([...m.characters??[],...personajes])];
       return responder(200,tipo,JSON.stringify(m));
     }
     if(ruta==='/'||ruta==='/index.html')return responder(200,tipo,(await r.text()).replace('</body>',()=>agregado()+'</body>'));

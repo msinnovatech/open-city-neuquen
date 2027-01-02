@@ -97,6 +97,23 @@ export function pie([x,z],[a,b],[c,d]){
 }
 export const distancia=(p,a,b)=>largo(p,pie(p,a,b));
 
+const ESPACIOS={'':'parque o plaza',plaza:'plaza con piso',playground:'juegos',lawn:'pasto'};
+const adentro=([x,z],anillo)=>{let si=false;for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){const [a,b]=anillo[i],[c,d]=anillo[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)si=!si;}return si;};
+export const dentroDe=adentro;
+/** Plazas, parques y juegos del mapa que tocan un círculo, del más cercano al más lejano. */
+export async function espaciosCerca(p,radio=60){
+  const [{parks},{areas}]=await Promise.all([bajar(CIUDAD+'world/metro.json'),bajar(CIUDAD+'world/grounds.json')]);
+  return [...parks.map(([t,anillo])=>[t,anillo]),...areas.map(([t,,anillo])=>[t,anillo])].filter(([t,a])=>Object.hasOwn(ESPACIOS,t)&&a.length>2).map(([t,anillo])=>({
+    tipo:ESPACIOS[t],anillo,lejos:adentro(p,anillo)?0:Math.min(...anillo.map((a,i)=>distancia(p,a,anillo[(i+1)%anillo.length])))
+  })).filter(e=>e.lejos<=radio).sort((a,b)=>a.lejos-b.lejos);
+}
+const PEATONAL=new Set(['footway','path','pedestrian','steps','cycleway','corridor','elevator','traffic_island']);
+/** Senderos y calles del mapa: {autos, camino}. */
+export async function caminosCerca(p,radio){
+  return (await bajar(CIUDAD+'world/metro.json')).roads.map(r=>({autos:!PEATONAL.has(r[1]),camino:r[4]}))
+    .filter(({camino})=>camino.slice(1).some((q,i)=>distancia(p,camino[i],q)<radio));
+}
+
 /** De latitud y longitud a metros del juego: x crece al este, z al sur. */
 export async function desdeCoordenadas(lat,lon){
   const {origin:[lon0,lat0],projection:{radius}}=await bajar(CIUDAD+'manifest.json'),k=radius*Math.PI/180;

@@ -10,7 +10,7 @@ La ciudad tiene casi 195 mil edificios y la mayoría todavía es genérica. Con 
 
 ![El recorrido: fotos, ubicación, archivo, prueba, revisión y juego](docs/img/flujo.svg)
 
-Cada edificio es **un archivo de texto** que dice qué piezas tiene: paredes, ventanas, balcones, carteles. El juego lo lee y lo dibuja. Acá no hay código del juego ni fotos de nadie.
+Cada edificio o plaza es **un archivo de texto** que dice qué piezas tiene: paredes, ventanas, carteles, toboganes, bancos. El juego lo lee y lo dibuja. Acá no hay código del juego ni fotos de nadie.
 
 ## Elegí tu camino
 
@@ -21,7 +21,7 @@ Cada edificio es **un archivo de texto** que dice qué piezas tiene: paredes, ve
 | Solo querés **mandar fotos** | Entrá al juego, parate frente al lugar y tocá **Mejorar este lugar** (tecla `I`) |
 | Encontraste un **error** | [Abrí un issue](../../issues/new/choose) |
 
-## Tu primer edificio
+## Tu primer aporte
 
 Necesitás [Node 22.15 o más nuevo](https://nodejs.org), [Claude Code](https://code.claude.com/docs) o [Codex](https://developers.openai.com/codex), y una cuenta de GitHub.
 
@@ -29,16 +29,16 @@ Necesitás [Node 22.15 o más nuevo](https://nodejs.org), [Claude Code](https://
 2. Sacá 3 o 4 fotos desde la vereda: una de frente y una desde cada esquina. Ponelas en una carpeta `fotos/` dentro del repo. Git la ignora.
 3. Abrí tu asistente en la carpeta del repo y escribí:
 
-   | Claude Code | Codex |
-   |---|---|
-   | `/edificio` | `$edificio` |
+   | Qué querés hacer | Claude Code | Codex |
+   |---|---|---|
+   | Un edificio, una casa o un negocio | `/edificio` | `$edificio` |
+   | Una plaza, unos juegos o un monumento | `/espacio` | `$espacio` |
+   | Un vecino inventado que charle con los jugadores | `/personaje` | `$personaje` |
 
    Con Codex, leé antes [esta nota](docs/codex.md): hay que darle permiso para usar internet.
 
 4. Te pregunta **dónde queda**, mide sobre las fotos, escribe el archivo y te lo muestra en el juego.
 5. Cuando te guste, pedile que prepare el **pull request**.
-
-¿Preferís inventar un vecino que charle con los jugadores? Usá `/personaje` (en Codex, `$personaje`).
 
 ### Si tus fotos no tienen ubicación
 
@@ -50,7 +50,7 @@ Es lo normal. El asistente te pide la dirección, la esquina o una referencia, y
 
 ![Lo que sí y lo que no](docs/img/reglas.svg)
 
-Por ahora se hacen **edificios y personajes**. Para una plaza, un monumento o una calle, [abrí un issue](../../issues/new/choose) o mandá fotos desde el juego.
+Se hacen **edificios, plazas y otros espacios, y personajes**. Para cambiar una calle o el terreno, [abrí un issue](../../issues/new/choose) o mandá fotos desde el juego.
 
 El detalle está en [CONTRIBUTING.md](CONTRIBUTING.md). Una persona mira cada aporte antes de que entre.
 
@@ -59,13 +59,14 @@ El detalle está en [CONTRIBUTING.md](CONTRIBUTING.md). Una persona mira cada ap
 | Carpeta | Qué tiene |
 |---|---|
 | `edificios/` | Un archivo por edificio |
+| `espacios/` | Un archivo por plaza, juegos o monumento |
 | `personajes/` | Un archivo por vecino inventado |
-| `docs/` | Las guías: [edificios](docs/guia-edificios.md), [personajes](docs/guia-personajes.md), [ubicación](docs/ubicacion.md) |
+| `docs/` | Las guías: [edificios](docs/guia-edificios.md), [espacios](docs/guia-espacios.md), [personajes](docs/guia-personajes.md), [ubicación](docs/ubicacion.md) |
 | `herramientas/` | `ubicar`, `validar` y `probar` |
 | `formato/` | Copia de las reglas con las que el juego lee los archivos. No se edita acá |
 
 ## Licencia
 
-Los edificios y personajes son [CC BY-NC 4.0](LICENSE.md): se pueden usar y modificar nombrando a sus autores, **pero no vender**. El código del juego no está en este repo y no tiene licencia abierta. Quiénes deciden y cómo: [GOBERNANZA.md](GOBERNANZA.md).
+Los edificios, espacios y personajes son [CC BY-NC 4.0](LICENSE.md): se pueden usar y modificar nombrando a sus autores, **pero no vender**. El código del juego no está en este repo y no tiene licencia abierta. Quiénes deciden y cómo: [GOBERNANZA.md](GOBERNANZA.md).
 
 Datos del mapa: © [OpenStreetMap](https://www.openstreetmap.org/copyright) y Overture Maps (ODbL), Google Open Buildings (CC BY 4.0), Servicio Georef de Argentina.

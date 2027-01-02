@@ -13,7 +13,7 @@
 ## Antes de mandarlo
 
 - [ ] Lo hice yo, con fotos mías o con permiso. No usé Google Maps ni Street View.
-- [ ] Confirmé en el plano que es ese edificio, y no el de al lado.
+- [ ] Confirmé en el plano que es ese lugar, y no el de al lado.
 - [ ] No hay datos de personas, publicidad ni nada de lo que [no entra](../blob/main/CONTRIBUTING.md#lo-que-no-entra).
 - [ ] Miré el resultado, aunque lo haya escrito una IA.
 - [ ] Acepto la [licencia y los derechos](../blob/main/CONTRIBUTING.md#derechos), incluido el permiso a Open City para usarlo aunque el juego tenga ingresos.

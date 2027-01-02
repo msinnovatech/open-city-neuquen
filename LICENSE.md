@@ -4,7 +4,7 @@
 
 | Qué | Licencia |
 |---|---|
-| `edificios/`, `personajes/`, `docs/` y los textos del repo | [Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)](LICENSES/CC-BY-NC-4.0.txt) |
+| `edificios/`, `espacios/`, `personajes/`, `docs/` y los textos del repo | [Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)](LICENSES/CC-BY-NC-4.0.txt) |
 | `herramientas/`, `formato/`, `.claude/`, `.agents/`, `.github/` | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md) |
 
 Required Notice: Copyright 2027 Marcos Soto (https://opencity.msinnovatech.com.ar)
